@@ -1,0 +1,167 @@
+{
+ "step1_drawing": [
+  {
+   "src": "images/pico-2/step1-diagram.jpg",
+   "alt": "Hand-drawn circuit diagram: Pico 3V3(OUT) through the tilt switch, 220 ohm resistor and LED to GND, with notes",
+   "caption": "My hand-drawn diagram: 3V3(OUT) → tilt switch → 220 Ω resistor → LED → GND, with my notes."
+  }
+ ],
+ "step1_whole": [
+  {
+   "src": "images/pico-2/step1-whole.jpg",
+   "alt": "Step 1 circuit from above: Pico, tilt switch, resistor and green LED on the breadboard",
+   "caption": "The whole circuit from above."
+  }
+ ],
+ "step1_pins": [
+  {
+   "src": "images/pico-2/step1-a.jpg",
+   "alt": "Pico with jumper wires from 3V3(OUT) and GND to the breadboard rails",
+   "caption": "The Pico's 3V3(OUT) and GND connections to the power rails."
+  }
+ ],
+ "step1_parts": [
+  {
+   "src": "images/pico-2/step1-parts.jpg",
+   "alt": "Close-up of the tilt switch, 220 ohm resistor and green LED",
+   "caption": "Tilt switch (black cylinder), 220 Ω resistor and LED."
+  }
+ ],
+ "step1_works": [
+  {
+   "src": "images/pico-2/step1-flat.jpg",
+   "alt": "Board flat with the green LED on",
+   "caption": "Flat: the LED is on."
+  },
+  {
+   "src": "images/pico-2/step1-tilted.jpg",
+   "alt": "Board tilted onto its side with the LED off",
+   "caption": "Tilted: the LED is off."
+  }
+ ],
+ "step2_whole": [
+  {
+   "src": "images/pico-2/step2-whole.jpg",
+   "alt": "Step 2 circuit from above with a red wire from GP15 to the tilt switch",
+   "caption": "The whole circuit from above. The red wire now runs from GP15 (pin 20) to the tilt switch."
+  }
+ ],
+ "step2_pins": [
+  {
+   "src": "images/pico-2/step2-pins.jpg",
+   "alt": "Close-up of the Pico with the red wire at pin 20 and power wires",
+   "caption": "Pico connections: GP15 (pin 20) to the tilt switch, GP16 (pin 21) to the LED."
+  }
+ ],
+ "step2_parts": [
+  {
+   "src": "images/pico-2/step2-parts.jpg",
+   "alt": "Close-up of the tilt switch, resistor and LED in Step 2",
+   "caption": "Tilt switch, 220 Ω resistor and LED."
+  }
+ ],
+ "step2_works": [
+  {
+   "src": "images/pico-2/step2-flat.jpg",
+   "alt": "Board flat with the LED off",
+   "caption": "Flat: the LED is off."
+  },
+  {
+   "src": "images/pico-2/step2-tilted.jpg",
+   "alt": "Board tilted onto its side with the green LED on",
+   "caption": "Tilted: the LED is on."
+  }
+ ],
+ "step3_whole": [
+  {
+   "src": "images/pico-2/step3-whole.jpg",
+   "alt": "Sun tracker circuit with the servo and its LDRs held beside the breadboard",
+   "caption": "The whole circuit, with the servo and its two LDRs."
+  }
+ ],
+ "step3_pins": [
+  {
+   "src": "images/pico-2/step3-pins.jpg",
+   "alt": "Close-up of the Pico pin connections for the sun tracker",
+   "caption": "Pico connections for the LDRs, servo and indicator LED."
+  }
+ ],
+ "step3_parts": [
+  {
+   "src": "images/pico-2/step3-a.jpg",
+   "alt": "Breadboard with the LDR voltage dividers, indicator LED and servo wires",
+   "caption": "The LDR dividers, indicator LED and servo wires."
+  },
+  {
+   "src": "images/pico-2/step3-ldr-1.jpg",
+   "alt": "An LDR mounted on the cardboard wall on the servo horn",
+   "caption": "An LDR mounted on the cardboard wall on the servo horn."
+  },
+  {
+   "src": "images/pico-2/step3-ldr-2.jpg",
+   "alt": "Both LDRs on the servo horn, one on each side of the wall",
+   "caption": "Both LDRs, one on each side of the cardboard wall."
+  }
+ ],
+ "step3_works": [
+  {
+   "src": "images/pico-2/step3-pos-a.jpg",
+   "alt": "Still from the video: phone flashlight above the board, the LDR wall turned up toward it, indicator LED lit",
+   "caption": "Flashlight above: the servo turns the sensors up toward it and the indicator LED is on (still from the video)."
+  },
+  {
+   "src": "images/pico-2/step3-pos-b.jpg",
+   "alt": "Still from the video: phone flashlight to the right, the LDR wall swung flat toward the right",
+   "caption": "Flashlight to the right: the servo swings the sensors over to follow it (still from the video)."
+  }
+ ],
+ "homework_whole": [
+  {
+   "src": "images/pico-2/hw-whole.jpg",
+   "alt": "Lid opener circuit from above: Pico, obstacle sensor module, potentiometer and servo cable",
+   "caption": "The whole circuit from above."
+  }
+ ],
+ "homework_pins": [
+  {
+   "src": "images/pico-2/hw-pins.jpg",
+   "alt": "Close-up of the Pico pin connections for the lid opener",
+   "caption": "Pico connections."
+  }
+ ],
+ "homework_parts": [
+  {
+   "src": "images/pico-2/hw-close.jpg",
+   "alt": "Close-up of the obstacle sensor module, potentiometer and servo connector",
+   "caption": "Obstacle sensor module, potentiometer and servo connector."
+  }
+ ],
+ "homework_works": [
+  {
+   "src": "images/pico-2/hw-closed.jpg",
+   "alt": "Ping-pong ball box with the lid closed next to the circuit",
+   "caption": "No hand: the lid is closed."
+  },
+  {
+   "src": "images/pico-2/hw-open.jpg",
+   "alt": "Box open with the servo inside and ping-pong balls visible",
+   "caption": "Hand detected: the lid is open."
+  }
+ ],
+ "step3_video": [
+  {
+   "src": "videos/step3-sun-tracker.mp4",
+   "poster": "images/pico-2/step3-video-poster.jpg",
+   "alt": "Video: the servo turns the LDRs to follow a phone flashlight",
+   "caption": "The sun tracker turning to follow my phone's flashlight."
+  }
+ ],
+ "homework_video": [
+  {
+   "src": "videos/homework-lid-opener.mp4",
+   "poster": "images/pico-2/hw-video-poster.jpg",
+   "alt": "Video: a hand near the sensor opens the box lid, which closes again after a few seconds",
+   "caption": "A hand near the sensor opens the lid, and it closes again a few seconds after the hand leaves."
+  }
+ ]
+}
