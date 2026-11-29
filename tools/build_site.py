@@ -33,6 +33,39 @@ PROJECTS = [
 ]
 
 
+TUNNEL_ATLAS = 'images/tunnel-atlas.jpg'
+TUNNEL_COLS, TUNNEL_ROWS = 6, 4
+TUNNEL_PHOTOS = [
+    'images/pico-2/hw-open.jpg', 'images/pico-01/rainbow.jpg', 'images/pico-2/step2-whole.jpg', 'images/pico-01/siren.jpg',
+    'images/pico-2/step3-ldr-2.jpg', 'images/pico-3/cover.jpg', 'images/pico-2/hw-whole.jpg', 'images/pico-01/blinker.jpg',
+    'images/pico-2/step1-flat.jpg', 'images/pico-01/overview.jpg', 'images/pico-2/step3-whole.jpg', 'images/pico-01/hero.jpg',
+    'images/pico-2/hw-closed.jpg', 'images/pico-01/dimmer.jpg', 'images/pico-2/step2-tilted.jpg', 'images/pico-01/goals.jpg',
+    'images/pico-2/step3-pos-a.jpg', 'images/pico-01/gallery-rainbow.jpg', 'images/pico-2/hw-close.jpg', 'images/pico-2/step1-parts.jpg',
+    'images/pico-2/step3-ldr-1.jpg', 'images/pico-01/gallery-siren.jpg', 'images/pico-2/step2-pins.jpg', 'images/hero-breadboard.jpg',
+]
+EXPAND_PHOTO = 'images/expand-lid.jpg'
+
+
+def cover_crop(im, w, h):
+    s = max(w / im.width, h / im.height)
+    im = im.resize((max(w, round(im.width * s)), max(h, round(im.height * s))), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
+def build_generated_images():
+    tw, th = 320, 200
+    sheet = Image.new('RGB', (tw * TUNNEL_COLS, th * TUNNEL_ROWS), (11, 11, 11))
+    for i, src in enumerate(TUNNEL_PHOTOS):
+        with Image.open(ROOT / src) as im:
+            tile = cover_crop(im.convert('RGB'), tw, th)
+        sheet.paste(tile, ((i % TUNNEL_COLS) * tw, (i // TUNNEL_COLS) * th))
+    sheet.save(ROOT / TUNNEL_ATLAS, quality=80, optimize=True, progressive=True)
+    if not (ROOT / EXPAND_PHOTO).exists():
+        with Image.open(ROOT / 'images/pico-2/hw-open.jpg') as im:
+            im.convert('RGB').save(ROOT / EXPAND_PHOTO, quality=82, optimize=True, progressive=True)
+
+
 def version(path):
     return hashlib.sha1((ROOT / path).read_bytes()).hexdigest()[:8]
 
@@ -87,8 +120,6 @@ def layout(*, title, description, body, current, is_home=False, progress=False):
         f'<span class="menu-title">{E(p["code"])}</span><span class="menu-sub">{E(p["name"])}</span></a></li>'
         for i, p in enumerate(PROJECTS))
     footer_links = ''.join(f'<a href="{p["slug"]}.html">{E(p["code"])}</a>' for p in PROJECTS)
-    marquee_half = ''.join('<span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span>'
-                           '<span class="star">✦</span>' for _ in range(2))
 
     return f'''<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -144,17 +175,18 @@ def layout(*, title, description, body, current, is_home=False, progress=False):
 </main>
 
 <footer class="site-footer">
-  <canvas class="warp" data-warp aria-hidden="true"></canvas>
-  <h2 class="sr-only">Thank you</h2>
-  <div class="marquee" aria-hidden="true"><div class="marquee-track">{marquee_half}{marquee_half}</div></div>
-  <div class="wrap"><div class="footer-grid">
-    <div>
-      <p class="footer-name">{NAME}</p>
-      <p class="muted">{COURSE} · {TERM}</p>
-    </div>
-    <nav class="footer-links" aria-label="Projects">{footer_links}</nav>
-    <a class="to-top" href="#top">Back to top ↑</a>
-  </div></div>
+  <div class="tunnel" data-tunnel data-atlas="{TUNNEL_ATLAS}?v={version(TUNNEL_ATLAS)}" data-cols="{TUNNEL_COLS}" data-rows="{TUNNEL_ROWS}">
+    <canvas class="tunnel-canvas" aria-hidden="true"></canvas>
+    <h2 class="display tunnel-title">Thank you</h2>
+    <div class="footer-bar"><div class="wrap"><div class="footer-grid">
+      <div>
+        <p class="footer-name">{NAME}</p>
+        <p class="muted">{COURSE} · {TERM}</p>
+      </div>
+      <nav class="footer-links" aria-label="Projects">{footer_links}</nav>
+      <a class="to-top" href="#top">Back to top ↑</a>
+    </div></div></div>
+  </div>
 </footer>
 <script src="assets/site.js?v={js_v}" defer></script>
 </body>
@@ -293,6 +325,198 @@ def project_page(p, *, sections, meta, intro='', toc=(), cover=None, cover_capti
     return body
 
 
+
+# ---------------------------------------------------------------- 3D Pico (About section)
+
+# Pin names in board order: pins 1-20 run along one long edge, 21-40 come back along the other.
+PIN_NAMES = ['GP0', 'GP1', 'GND', 'GP2', 'GP3', 'GP4', 'GP5', 'GND', 'GP6', 'GP7', 'GP8', 'GP9', 'GND',
+             'GP10', 'GP11', 'GP12', 'GP13', 'GND', 'GP14', 'GP15',
+             'GP16', 'GP17', 'GND', 'GP18', 'GP19', 'GP20', 'GP21', 'GND', 'GP22', 'RUN', 'GP26', 'GP27',
+             'GND', 'GP28', 'ADC_VREF', '3V3(OUT)', '3V3_EN', 'GND', 'VSYS', 'VBUS']
+USED_PINS = {19, 20, 21, 22, 31, 32, 36, 38, 40}   # everything wired in Pico-2
+PAD_X = [round(1.37 + i * 2.54, 2) for i in range(20)]
+MOUNT = [(2, 4.8), (2, 16.2), (49, 4.8), (49, 16.2)]
+MONO = "JetBrains Mono, ui-monospace, monospace"
+
+
+def _poly(points):
+    return 'M' + ' L'.join(f'{x:g} {y:g}' for x, y in points)
+
+
+def _board_defs(prefix):
+    notches = ''.join(f'<circle cx="{x}" cy="0" r=".56"/><circle cx="{x}" cy="21" r=".56"/>' for x in PAD_X)
+    holes = ''.join(f'<circle cx="{x}" cy="{y}" r="1.05"/>' for x, y in MOUNT)
+    return (f'<defs>'
+            f'<linearGradient id="{prefix}Pcb" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="#2b7a47"/><stop offset="1" stop-color="#1c5a35"/></linearGradient>'
+            f'<linearGradient id="{prefix}Gold" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="#f0d07a"/><stop offset="1" stop-color="#b58d36"/></linearGradient>'
+            f'<linearGradient id="{prefix}Sheen" x1="0" y1="0" x2="1" y2="0">'
+            f'<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/>'
+            f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+            f'<mask id="{prefix}Cut" maskUnits="userSpaceOnUse" x="-1" y="-1" width="53" height="23">'
+            f'<rect width="51" height="21" rx=".45" fill="#fff"/><g fill="#000">{notches}{holes}</g></mask>'
+            f'</defs>')
+
+
+def _pads(prefix, used=lambda top, i: False):
+    out = []
+    for i, x in enumerate(PAD_X):
+        for top in (True, False):
+            y, hy = (0, 1.35) if top else (18.5, 19.65)
+            lit = used(top, i)
+            if lit:
+                out.append(f'<rect x="{x - 1.15:.2f}" y="{y - .3 if top else y - .35}" width="2.3" height="3.15" rx=".5" '
+                           f'fill="#e4ff3a" opacity=".28"/>')
+            out.append(f'<rect x="{x - .8:.2f}" y="{y}" width="1.6" height="2.5" rx=".25" '
+                       f'fill="{"#e4ff3a" if lit else f"url(#{prefix}Gold)"}"/>')
+            out.append(f'<circle cx="{x}" cy="{hy}" r=".47" fill="#0e1a12"/>')
+    rings = ''.join(f'<circle cx="{x}" cy="{y}" r="1.6" fill="url(#{prefix}Gold)"/>' for x, y in MOUNT)
+    return ''.join(out) + rings
+
+
+def _finish(prefix, sheen_var, shade_var):
+    return (f'<g style="transform: translateX(calc(var({sheen_var[0]}, 10) * 1px)) skewX(-24deg)">'
+            f'<rect x="0" y="-4" width="7" height="29" fill="url(#{prefix}Sheen)" style="opacity: var({sheen_var[1]}, .08)"/></g>'
+            f'<rect width="51" height="21" fill="#000" style="opacity: var({shade_var}, .2)"/>')
+
+
+def pico_front_svg():
+    traces = [
+        [(23.0, 7.0), (23.0, 5.6), (21.69, 4.3), (21.69, 2.6)],
+        [(24.3, 7.0), (24.3, 2.6)],
+        [(25.6, 7.0), (25.6, 5.6), (26.77, 4.4), (26.77, 2.6)],
+        [(26.9, 7.0), (26.9, 6.0), (29.31, 3.6), (29.31, 2.6)],
+        [(28.2, 7.0), (28.2, 6.5), (31.85, 2.85), (31.85, 2.6)],
+        [(23.0, 14.0), (23.0, 15.4), (21.69, 16.7), (21.69, 18.4)],
+        [(24.3, 14.0), (24.3, 18.4)],
+        [(25.6, 14.0), (25.6, 15.6), (26.77, 16.8), (26.77, 18.4)],
+        [(26.9, 14.0), (26.9, 15.0), (29.31, 17.4), (29.31, 18.4)],
+        [(22.0, 8.0), (19.4, 8.0), (18.4, 7.0), (17.6, 7.0)],
+        [(22.0, 9.2), (19.0, 9.2), (17.4, 10.8), (13.2, 10.8), (11.53, 12.5), (11.53, 18.4)],
+        [(22.0, 10.4), (20.2, 10.4), (19.15, 11.45), (19.15, 18.4)],
+        [(22.0, 11.6), (20.9, 11.6), (16.61, 15.9), (16.61, 18.4)],
+        [(22.0, 12.8), (21.4, 12.8), (14.07, 18.0), (14.07, 18.4)],
+        [(29.0, 8.2), (33.4, 8.2), (34.39, 7.2), (34.39, 2.6)],
+        [(29.0, 9.4), (35.2, 9.4), (36.93, 7.7), (36.93, 2.6)],
+        [(29.0, 13.2), (31.4, 13.2)],
+        [(29.0, 10.8), (33.8, 10.8), (36.4, 13.4), (36.93, 13.9), (36.93, 18.4)],
+        [(29.0, 12.0), (30.4, 12.0), (31.0, 11.4), (37.6, 11.4), (39.47, 13.3), (39.47, 18.4)],
+        [(3.9, 8.0), (5.4, 8.0), (6.6, 6.8), (6.6, 5.7)],
+        [(3.9, 13.0), (5.5, 13.0), (6.6, 14.1)],
+        [(17.6, 4.2), (19.2, 4.2), (19.15, 2.6)],
+    ]
+    trace_svg = ''.join(f'<path d="{_poly(t)}"/>' for t in traces)
+    qfn = []
+    for k in range(13):
+        o = 22.45 + k * 0.5
+        qfn.append(f'<rect x="{o:.2f}" y="6.45" width=".22" height=".5"/><rect x="{o:.2f}" y="14.05" width=".22" height=".5"/>')
+        o = 7.45 + k * 0.5
+        qfn.append(f'<rect x="21.45" y="{o:.2f}" width=".5" height=".22"/><rect x="29.05" y="{o:.2f}" width=".5" height=".22"/>')
+    passives = [(4.6, 8.9, 'c'), (4.6, 10.1, 'c'), (4.6, 11.3, 'r'), (11.3, 8.2, 'cv'), (19.5, 12.8, 'c'),
+                (19.5, 14.0, 'r'), (30.3, 6.6, 'c'), (30.3, 15.4, 'c'), (33.4, 15.6, 'r'), (35.6, 12.6, 'cv'),
+                (12.8, 13.4, 'r'), (14.4, 13.4, 'c'), (20.6, 5.2, 'c'), (29.7, 4.6, 'cv'), (11.2, 5.2, 'r')]
+    pas = []
+    for x, y, kind in passives:
+        w, h = (.5, .95) if kind == 'cv' else (.95, .5)
+        body = '#1d1d1d' if kind == 'r' else '#c6b089'
+        pas.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{body}"/>')
+        if w > h:
+            pas.append(f'<rect x="{x}" y="{y}" width=".2" height="{h}" fill="#dcdcd4"/>'
+                       f'<rect x="{x + w - .2:.2f}" y="{y}" width=".2" height="{h}" fill="#dcdcd4"/>')
+        else:
+            pas.append(f'<rect x="{x}" y="{y}" width="{w}" height=".2" fill="#dcdcd4"/>'
+                       f'<rect x="{x}" y="{y + h - .2:.2f}" width="{w}" height=".2" fill="#dcdcd4"/>')
+    berry = ''.join(f'<circle cx="{42.6 + dx}" cy="{10.4 + dy}" r=".86"/>' for dx, dy in
+                    [(-1.35, 0), (0, 0), (1.35, 0), (-.68, 1.2), (.68, 1.2), (0, 2.35)])
+    leaves = ('<path d="M42.45 9.1 C41.6 7.6 40.4 7.3 39.6 7.9 C40.4 8.9 41.4 9.3 42.45 9.1Z"/>'
+              '<path d="M42.75 9.1 C43.6 7.6 44.8 7.3 45.6 7.9 C44.8 8.9 43.8 9.3 42.75 9.1Z"/>')
+    debug = ''.join(f'<rect x="48.2" y="{y}" width="1.3" height="1.3" rx=".2" fill="url(#pfGold)"/>' for y in (8.1, 10.05, 12.0))
+    return (f'<svg viewBox="0 0 51 21" aria-hidden="true" focusable="false">{_board_defs("pf")}'
+            f'<g mask="url(#pfCut)">'
+            f'<rect width="51" height="21" fill="url(#pfPcb)"/>'
+            f'<g fill="none" stroke="#45a265" stroke-width=".2" stroke-linecap="round" stroke-linejoin="round" opacity=".55">{trace_svg}</g>'
+            f'{_pads("pf")}'
+            f'<g fill="#c9c9c0">{"".join(qfn)}</g>'
+            f'{"".join(pas)}'
+            f'<rect x="4.3" y="15.3" width=".95" height=".55" fill="#e7f3d6"/>'
+            f'{debug}'
+            f'<g fill="none" stroke="#f1f1ea" stroke-width=".18" opacity=".92">{berry}{leaves}</g>'
+            f'<g fill="#f1f1ea" font-family="{MONO}" font-weight="500" opacity=".92">'
+            f'<text x="38.7" y="10.5" font-size=".9" text-anchor="middle" letter-spacing=".04" transform="rotate(-90 38.7 10.5)">Raspberry Pi Pico ©2020</text>'
+            f'<text x="8.5" y="16.3" font-size=".7" text-anchor="middle" letter-spacing=".05">BOOTSEL</text>'
+            f'<text x="4.0" y="17.25" font-size=".55">LED</text>'
+            f'<text x="46.9" y="10.6" font-size=".66" text-anchor="middle" letter-spacing=".05" transform="rotate(-90 46.9 10.6)">DEBUG</text>'
+            f'</g>'
+            f'{_finish("pf", ("--sx", "--so"), "--shade-front")}'
+            f'</g></svg>')
+
+
+def pico_back_svg():
+    def used(top, i):
+        pin = i + 1 if top else 40 - i
+        return pin in USED_PINS
+    labels = []
+    for i, x in enumerate(PAD_X):
+        for top in (True, False):
+            pin = i + 1 if top else 40 - i
+            name = E(PIN_NAMES[pin - 1])
+            near_hole = i in (0, 1, 18, 19)
+            lit = pin in USED_PINS
+            attrs = 'fill="#e4ff3a" font-weight="700"' if lit else 'fill="#f1f1ea"'
+            tx = x + .45
+            if top:
+                ty = 6.75 if near_hole else 3.05
+                labels.append(f'<text x="{tx:.2f}" y="{ty}" text-anchor="end" {attrs} transform="rotate(-90 {tx:.2f} {ty})">{name}</text>')
+            else:
+                ty = 14.25 if near_hole else 17.95
+                labels.append(f'<text x="{tx:.2f}" y="{ty}" text-anchor="start" {attrs} transform="rotate(-90 {tx:.2f} {ty})">{name}</text>')
+    tps = ''.join(f'<circle cx="{x}" cy="{y}" r=".5" fill="url(#pbGold)"/>' for x, y in [(6.3, 10.5), (44.2, 10.5)])
+    return (f'<svg viewBox="0 0 51 21" aria-hidden="true" focusable="false">{_board_defs("pb")}'
+            f'<g mask="url(#pbCut)">'
+            f'<rect width="51" height="21" fill="url(#pbPcb)"/>'
+            f'<g fill="none" stroke="#45a265" stroke-width=".2" opacity=".35">'
+            f'<path d="M8 10.5 H43"/><path d="M8 9.7 H12 L13 8.7 H18"/><path d="M43 11.3 H38 L37 12.3 H33"/></g>'
+            f'{_pads("pb", used)}{tps}'
+            f'<g font-family="{MONO}" font-size="1.22" font-weight="500" letter-spacing=".02">{"".join(labels)}</g>'
+            f'{_finish("pb", ("--sxb", "--sob"), "--shade-back")}'
+            f'</g></svg>')
+
+
+def _bx(cls, x, y, w, d, h, top=''):
+    return (f'<div class="bx {cls}" style="left:calc({x} * var(--mm));top:calc({y} * var(--mm));'
+            f'width:calc({w} * var(--mm));height:calc({d} * var(--mm));--h:calc({h} * var(--mm))">'
+            f'<i class="t">{top}</i><i class="n"></i><i class="s"></i><i class="w"></i><i class="e"></i></div>')
+
+
+def pico_model():
+    boxes = ''.join([
+        _bx('metal usb', -1.3, 6.6, 5.2, 7.8, 2.6),
+        _bx('ind', 5.2, 2.7, 2.8, 2.8, 1.3),
+        _bx('chip', 8.9, 3.4, 1.8, 1.7, .7),
+        _bx('chip', 12.6, 3.0, 5.0, 4.0, 1.1),
+        _bx('btn', 6.6, 10.8, 3.8, 3.8, 1.7),
+        _bx('chip rp', 22.0, 7.0, 7.0, 7.0, .9, '<span>RP2040</span>'),
+        _bx('metal xtal', 31.4, 12.4, 3.2, 2.5, .8),
+    ])
+    label = ('3D model of a Raspberry Pi Pico. Scroll to flip it over and see the pin labels on the back; '
+             'the pins I used in Pico-2 are lit: GP14, GP15, GP16, GP17, GP26, GP27, 3V3(OUT), GND and VBUS. '
+             'Drag it, or use the arrow keys, to turn it.')
+    return f'''<figure class="pico-stage" data-pico data-reveal>
+      <div class="pico-view" role="img" tabindex="0" aria-label="{E(label)}">
+        <div class="pico-shadow"></div>
+        <div class="pico-scene">
+          <div class="pico">
+            <div class="pico-face pico-front">{pico_front_svg()}{boxes}</div>
+            <div class="pico-face pico-back">{pico_back_svg()}</div>
+            <i class="pico-edge e-n"></i><i class="pico-edge e-s"></i><i class="pico-edge e-w"></i><i class="pico-edge e-e"></i>
+          </div>
+        </div>
+      </div>
+      <figcaption class="pico-cap"><span>Drag to spin</span><span><i class="pin-dot" aria-hidden="true"></i>Pins used in Pico-2</span></figcaption>
+    </figure>'''
+
+
 # ---------------------------------------------------------------- home
 
 def build_home():
@@ -324,6 +548,14 @@ def build_home():
   </div>
 </section>
 
+<section class="expand" data-expand aria-label="Built by hand">
+  <div class="expand-sticky">
+    <div class="expand-media">{img(EXPAND_PHOTO, "Box of orange ping-pong balls with its lid opened by a servo, next to the breadboard circuit", loading="lazy")}</div>
+    <p class="display expand-words"><span class="ew ew-l">Built</span><span class="expand-slot" aria-hidden="true"></span><span class="ew ew-r">by hand</span></p>
+    <a class="expand-cap" href="pico-2.html#homework">Pico-2 · Automatic lid opener {ARROW_RIGHT}</a>
+  </div>
+</section>
+
 <section class="projects" id="projects" aria-labelledby="projects-title">
   <div class="wrap section-head" data-reveal>
     <h2 class="display section-title" id="projects-title"><span class="rise"><span>Projects</span></span></h2>
@@ -337,11 +569,12 @@ def build_home():
 
 <section class="about" id="about" aria-labelledby="about-title">
   <div class="wrap about-grid">
-    <h2 class="display section-title" id="about-title" data-reveal><span class="rise"><span>About</span></span></h2>
-    <div class="about-body">
+    <div class="about-copy">
+      <h2 class="display section-title" id="about-title" data-reveal><span class="rise"><span>About</span></span></h2>
       <p class="about-lede" data-reveal>My name is Ethan, and on this website you'll find my projects for Cornerstone of Engineering 1.</p>
       <p data-reveal>Each one is built around a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>
     </div>
+    {pico_model()}
   </div>
 </section>'''
     return layout(title=f'{NAME} · Projects', description=f'{NAME}\'s Raspberry Pi Pico projects for {COURSE}, {TERM}.',
@@ -562,6 +795,7 @@ def redirect(to, label):
 
 
 def main():
+    build_generated_images()
     pages = {
         'index.html': build_home(),
         'pico-0.html': build_pico01(),

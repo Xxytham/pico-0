@@ -286,20 +286,20 @@ void main(){
   if (dotsCanvas && dotsCanvas.getContext) {
     const ctx = dotsCanvas.getContext('2d');
     const liquidCanvas = $('[data-liquid]', heroEl);
+    // With reduced motion the liquid never moves on its own, but it still follows a finger or cursor.
     const still = reduce();
-    const touch = !finePointer;
     const GAP = 28;
     const LIT = 0.45;
     const weights = Array.from({ length: TRAIL }, (_, i) => 1 - (i / TRAIL) * 0.55);
     const norm = Math.sqrt(weights.reduce((sum, k) => sum + k * k, 0));
     const blobs = weights.map((k) => ({ x: 0, y: 0, r: 0, k }));
     const start = performance.now();
-    let w = 0, h = 0, restR = 120, placed = false;
-    let px = 0, py = 0, pointerIn = false, lastMove = 0;
+    let w = 0, h = 0, restR = 160, placed = false;
+    let px = 0, py = 0, pointerIn = false;
     let size = still ? 1 : 0, sizeTarget = size, mix = 0;
     let dotColor = '#262624', glow = '228,255,58', tone = [0.8, 0.9, 0.4];
     let liquid = null;
-    let raf = 0, timer = 0, last = 0, inView = true;
+    let raf = 0, last = 0, inView = true;
     const lit = [];
 
     const readTheme = () => {
@@ -308,12 +308,13 @@ void main(){
       tone = doc.dataset.theme === 'light' ? [1.0, 0.95, 0.24] : [0.8, 0.9, 0.4];
     };
 
-    // Where the liquid rests when nobody is steering it.
+    // Where the liquid goes when nobody is steering it: a slow loop over the open part of the hero.
     const restPoint = (t) => {
-      if (touch && !still) {
-        return [w * (0.6 + 0.17 * Math.sin(t * 0.21)), h * (0.27 + 0.07 * Math.sin(t * 0.29 + 1.2))];
-      }
-      return w < 700 ? [w * 0.62, h * 0.26] : [w * 0.74, h * 0.32];
+      const narrow = w < 700;
+      if (still) return narrow ? [w * 0.62, h * 0.27] : [w * 0.72, h * 0.34];
+      return narrow
+        ? [w * (0.5 + 0.27 * Math.sin(t * 0.52)), h * (0.29 + 0.12 * Math.sin(t * 0.81 + 1))]
+        : [w * (0.66 + 0.17 * Math.sin(t * 0.5)), h * (0.36 + 0.15 * Math.sin(t * 0.77 + 1.1))];
     };
 
     const field = (x, y) => {
@@ -374,8 +375,9 @@ void main(){
       last = stamp;
       const t = now();
       const target = pointerIn ? [px, py] : restPoint(t);
-      const eHead = 1 - Math.pow(0.82, dt);
-      const eTail = 1 - Math.pow(0.62, dt);
+      // A lazy head and a lazier tail give the trail its thick, syrupy smear.
+      const eHead = 1 - Math.pow(0.84, dt);
+      const eTail = 1 - Math.pow(0.72, dt);
       const eSize = 1 - Math.pow(0.94, dt);
       let motion = 0;
       let lx = target[0], ly = target[1];
@@ -394,27 +396,10 @@ void main(){
 
       const settling = motion > 0.4 || Math.abs(sizeTarget - size) > 0.003 || Math.abs(goal - mix) > 0.003;
       if (settling) drawDots();
-      const showing = liquid && size > 0.01;
-      if (liquid) { if (showing) liquid.draw(blobs, t, tone); else liquid.clear(); }
-
-      if (settling || showing || touch) {
-        // Calm frame rate when nobody is steering: phones while not touching, desktops after 2.5s idle.
-        const calm = touch ? !pointerIn : !settling && performance.now() - lastMove > 2500;
-        schedule(calm);
-      }
+      if (liquid) { if (size > 0.01) liquid.draw(blobs, still ? 0 : t, tone); else liquid.clear(); }
+      if (!still || settling) raf = requestAnimationFrame(tick);
     };
-
-    // When nothing is moving, the liquid edge keeps rippling at a calmer frame rate.
-    function schedule(slow) {
-      if (raf || timer) return;
-      if (slow) timer = setTimeout(() => { timer = 0; if (!raf) raf = requestAnimationFrame(tick); }, 40);
-      else raf = requestAnimationFrame(tick);
-    }
-    const kick = () => {
-      if (still || !inView) return;
-      if (timer) { clearTimeout(timer); timer = 0; }
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
+    const kick = () => { if (inView && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
 
     const resize = () => {
       const r = dotsCanvas.getBoundingClientRect();
@@ -424,8 +409,8 @@ void main(){
       dotsCanvas.width = Math.round(w * dpr);
       dotsCanvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      restR = clamp(Math.min(w, h) * 0.17, 76, 150);
-      if (!placed || still) {
+      restR = clamp(Math.min(w, h) * 0.25, 100, 240);
+      if (!placed || (still && !pointerIn)) {
         const [rx, ry] = restPoint(now());
         blobs.forEach((b) => { b.x = rx; b.y = ry; });
         placed = true;
@@ -433,7 +418,7 @@ void main(){
       for (const b of blobs) b.r = (size * restR * b.k) / norm;
       if (liquid) liquid.resize(w, h);
       drawDots();
-      if (liquid && size > 0.01) liquid.draw(blobs, now(), tone);
+      if (liquid && size > 0.01) liquid.draw(blobs, still ? 0 : now(), tone);
       kick();
     };
 
@@ -442,34 +427,34 @@ void main(){
       px = cx - r.left;
       py = cy - r.top;
       pointerIn = true;
-      lastMove = performance.now();
       kick();
     };
+    // Let go and it drifts off again; with reduced motion it stays where you left it.
+    const release = () => { if (!still) pointerIn = false; kick(); };
 
-    if (!still) {
-      if (finePointer) {
-        heroEl.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') setPointer(e.clientX, e.clientY); });
-        heroEl.addEventListener('pointerleave', () => { pointerIn = false; lastMove = performance.now(); kick(); });
-      } else {
-        const onTouch = (e) => { const tp = e.touches[0]; if (tp) setPointer(tp.clientX, tp.clientY); };
-        heroEl.addEventListener('touchstart', onTouch, { passive: true });
-        heroEl.addEventListener('touchmove', onTouch, { passive: true });
-        heroEl.addEventListener('touchend', () => { pointerIn = false; kick(); }, { passive: true });
-      }
-      setTimeout(() => { sizeTarget = 1; kick(); }, 650);
+    if (finePointer) {
+      heroEl.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') setPointer(e.clientX, e.clientY); });
+      heroEl.addEventListener('pointerleave', release);
+    } else {
+      const onTouch = (e) => { const tp = e.touches[0]; if (tp) setPointer(tp.clientX, tp.clientY); };
+      heroEl.addEventListener('touchstart', onTouch, { passive: true });
+      heroEl.addEventListener('touchmove', onTouch, { passive: true });
+      heroEl.addEventListener('touchend', release, { passive: true });
+      heroEl.addEventListener('touchcancel', release, { passive: true });
     }
+    if (!still) setTimeout(() => { sizeTarget = 1; kick(); }, 650);
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([en]) => {
         inView = en.isIntersecting;
-        if (inView) { last = 0; kick(); }
+        if (inView) kick();
       }, { threshold: 0 }).observe(heroEl);
     }
 
     document.addEventListener('themechange', () => {
       readTheme();
       drawDots();
-      if (liquid && size > 0.01) liquid.draw(blobs, now(), tone);
+      if (liquid && size > 0.01) liquid.draw(blobs, still ? 0 : now(), tone);
       kick();
     });
 
@@ -751,102 +736,167 @@ void main(){
   }
 
   /* ==========================================================================
-     Footer: the breadboard dots go to hyperspace
+     Home: a small window between the words grows until the photo fills the screen
      ========================================================================== */
-  const warpCanvas = $('[data-warp]');
-  if (warpCanvas && warpCanvas.getContext) {
-    const ctx = warpCanvas.getContext('2d');
-    const footer = warpCanvas.parentElement;
+  const expand = $('[data-expand]');
+  if (expand) {
+    const sticky = $('.expand-sticky', expand);
+    const media = $('.expand-media', expand);
+    const photo = $('img', media);
+    const slot = $('.expand-slot', expand);
+    const left = $('.ew-l', expand);
+    const right = $('.ew-r', expand);
+    const cap = $('.expand-cap', expand);
+    const stacked = matchMedia('(max-width: 700px)');
     const still = reduce();
-    const COUNT = 200;
-    const DEPTH = 1000;
-    const stars = Array.from({ length: COUNT }, () => ({ x: 0, y: 0, z: 0, pz: 0, lime: false, size: 1 }));
-    let w = 0, h = 0, cx = 0, cy = 0, focal = 400;
-    let ox = 0, oy = 0, tox = 0, toy = 0;
-    let boost = 0, raf = 0, last = 0, inView = false, atBottom = false;
-    let glow = '228,255,58', dim = '138,138,130';
+    const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    let inset = [0, 0, 0, 0];
+    let raf = 0, lastP = -1;
+    photo.loading = 'eager';
 
-    const readTheme = () => {
-      glow = cssVar('--glow', glow);
-      dim = hexToRgb(cssVar('--muted', '#8a8a82'), dim);
+    const measure = () => {
+      const box = sticky.getBoundingClientRect();
+      const r = slot.getBoundingClientRect();
+      inset = [r.top - box.top, box.right - r.right, box.bottom - r.bottom, r.left - box.left];
+      lastP = -1;
     };
 
-    const spawn = (s, anywhere) => {
-      const a = Math.random() * Math.PI * 2;
-      const rad = 40 + Math.random() * 920;
-      s.x = Math.cos(a) * rad;
-      s.y = Math.sin(a) * rad * 0.62;
-      s.z = anywhere ? 60 + Math.random() * (DEPTH - 60) : DEPTH;
-      s.pz = s.z;
-      s.lime = Math.random() < 0.3;
-      s.size = 0.7 + Math.random() * 0.8;
+    const update = () => {
+      raf = 0;
+      const r = expand.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const p = clamp(-r.top / (span || 1), 0, 1);
+      if (Math.abs(p - lastP) < 0.0004) return;
+      lastP = p;
+      const e = easeInOut(clamp(p / 0.72, 0, 1));
+      const k = 1 - e;
+      media.style.clipPath = `inset(${(inset[0] * k).toFixed(1)}px ${(inset[1] * k).toFixed(1)}px ` +
+        `${(inset[2] * k).toFixed(1)}px ${(inset[3] * k).toFixed(1)}px round ${(18 * k).toFixed(1)}px)`;
+      photo.style.transform = still ? 'none' : `scale(${(1.18 - 0.18 * e).toFixed(4)})`;
+      const fade = clamp(1 - e * 1.7, 0, 1).toFixed(3);
+      const push = e * (stacked.matches ? innerHeight * 0.5 : innerWidth * 0.55);
+      left.style.transform = stacked.matches ? `translateY(${-push}px)` : `translateX(${-push}px)`;
+      right.style.transform = stacked.matches ? `translateY(${push}px)` : `translateX(${push}px)`;
+      left.style.opacity = right.style.opacity = fade;
+      const c = smoothstep(0.74, 0.92, p);
+      cap.style.opacity = c.toFixed(3);
+      cap.style.transform = `translateY(${((1 - c) * 12).toFixed(1)}px)`;
+      cap.classList.toggle('is-on', c > 0.5);
     };
-    stars.forEach((s) => spawn(s, true));
+    const kick = () => { if (!raf) raf = requestAnimationFrame(update); };
 
-    // Streaks are drawn with a fixed "shutter" length so they look the same at any frame rate.
-    const SHUTTER = 3.2;
-    const render = (speed, dt) => {
+    measure();
+    update();
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', () => { measure(); kick(); }, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); kick(); }).observe(sticky);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); kick(); });
+  }
+
+  /* ==========================================================================
+     Footer: a tunnel lined with photos from the projects, flying forward
+     ========================================================================== */
+  const tunnel = $('[data-tunnel]');
+  if (tunnel) {
+    const canvas = $('.tunnel-canvas', tunnel);
+    const ctx = canvas.getContext('2d');
+    const still = reduce();
+    const COLS = Number(tunnel.dataset.cols) || 6;
+    const ROWS = Number(tunnel.dataset.rows) || 4;
+    const PHOTOS = COLS * ROWS;
+    const RINGS = 16, PER = 9, SPACING = 0.5, NEAR = 0.3, DEPTH = RINGS * SPACING, TILE_D = 0.4;
+    const ARC = (Math.PI * 2) / PER;
+    const rings = Array.from({ length: RINGS }, (_, r) => ({
+      r, z: 0, offset: (r % 2) * 0.5 + (r % 3) * 0.13,
+      photos: Array.from({ length: PER }, (_, k) => (r * 5 + k * 7) % PHOTOS),
+    }));
+    let atlas = null, tw = 0, th = 0;
+    let w = 0, h = 0, focal = 400, travel = 0, spin = 0, boost = 0;
+    let raf = 0, last = 0, inView = false, wanted = false, atBottom = false;
+    let bg = '#0b0b0b';
+
+    const readTheme = () => { bg = cssVar('--bg', bg); };
+
+    const draw = (dt) => {
       ctx.clearRect(0, 0, w, h);
-      ctx.lineCap = 'round';
-      const vx = cx + ox, vy = cy + oy;
-      for (const s of stars) {
-        s.z -= speed * dt;
-        if (s.z < 6) { spawn(s, false); continue; }
-        s.pz = Math.min(DEPTH, s.z + speed * SHUTTER);
-        const k = focal / s.z;
-        const x = vx + s.x * k;
-        const y = vy + s.y * k;
-        if (x < -40 || x > w + 40 || y < -40 || y > h + 40) { spawn(s, false); continue; }
-        const pk = focal / s.pz;
-        const qx = vx + s.x * pk;
-        const qy = vy + s.y * pk;
-        const near = 1 - s.z / DEPTH;
-        const alpha = Math.min(1, near * 1.5) * (s.lime ? 0.9 : 0.55);
-        if (alpha < 0.02) continue;
-        const lw = s.size * (0.5 + near * 1.6);
-        const color = `rgba(${s.lime ? glow : dim},${alpha.toFixed(3)})`;
-        if (Math.abs(x - qx) + Math.abs(y - qy) < 1.2) {
-          ctx.fillStyle = color;
-          ctx.fillRect(x - lw / 2, y - lw / 2, lw, lw);
-        } else {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = lw;
-          ctx.beginPath();
-          ctx.moveTo(qx, qy);
-          ctx.lineTo(x, y);
-          ctx.stroke();
+      if (!atlas) return;
+      const cx = w / 2, cy = h / 2;
+      const warp = 1 + boost * 0.05;
+      for (const ring of rings) ring.z = NEAR + ((((ring.r * SPACING - travel) % DEPTH) + DEPTH) % DEPTH);
+      const order = rings.slice().sort((a, b) => b.z - a.z);
+      for (const ring of order) {
+        const z = ring.z;
+        const fog = smoothstep(NEAR + DEPTH, (NEAR + DEPTH) * 0.45, z) * smoothstep(NEAR, NEAR + 0.35, z);
+        if (fog < 0.01) continue;
+        const near = focal / z;
+        const far = focal / (z + TILE_D * warp);
+        const length = near - far;
+        const mid = (near + far) / 2;
+        const width = (focal * ARC * 0.86) / (z + TILE_D / 2);
+        ctx.globalAlpha = fog * 0.9;
+        for (let k = 0; k < PER; k++) {
+          const a = (k + ring.offset) * ARC + spin;
+          const ux = Math.cos(a), uy = Math.sin(a);
+          // Tiles sit on the tunnel wall: their width runs around it, their length runs toward the centre.
+          ctx.setTransform(-uy, ux, ux, uy, cx + ux * mid, cy + uy * mid);
+          const n = ring.photos[k];
+          ctx.drawImage(atlas, (n % COLS) * tw, Math.floor(n / COLS) * th, tw, th, -width / 2, -length / 2, width, length);
         }
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      // Darken the middle so the title stays easy to read.
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * 0.62);
+      g.addColorStop(0, bg);
+      g.addColorStop(0.38, bg);
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.globalAlpha = 0.86;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 1;
     };
 
     const tick = (stamp) => {
       raf = 0;
-      if (!inView) return;
+      if (!inView || !atlas) return;
       const dt = last ? Math.min(3, (stamp - last) / 16.667) : 1;
       last = stamp;
-      boost *= Math.pow(0.955, dt);
-      const e = 1 - Math.pow(0.92, dt);
-      ox += (tox - ox) * e;
-      oy += (toy - oy) * e;
-      render(2.6 + boost, dt);
+      boost *= Math.pow(0.95, dt);
+      travel += (0.006 + boost * 0.0026) * dt;
+      spin += 0.0011 * dt;
+      draw(dt);
       raf = requestAnimationFrame(tick);
     };
-    const kick = () => { if (!still && inView && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
+    const kick = () => {
+      if (still) { draw(0); return; }
+      if (inView && atlas && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+    };
 
+    // Everything in the tunnel is drawn in device pixels.
     const resize = () => {
-      const r = warpCanvas.getBoundingClientRect();
+      const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = r.width; h = r.height;
-      warpCanvas.width = Math.round(w * dpr);
-      warpCanvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const m = $('.marquee', footer);
-      const mr = m && m.getBoundingClientRect();
-      cx = w / 2;
-      cy = mr && mr.height ? mr.top - r.top + mr.height / 2 : h * 0.35;
-      focal = Math.max(w, h) * 0.55;
-      if (still) render(0, 0);
+      w = canvas.width = Math.round(r.width * dpr);
+      h = canvas.height = Math.round(r.height * dpr);
+      focal = Math.min(w, h) * 0.52;
+      if (still || !raf) draw(0);
+    };
+
+    const load = () => {
+      if (wanted) return;
+      wanted = true;
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => {
+        atlas = image;
+        tw = image.naturalWidth / COLS;
+        th = image.naturalHeight / ROWS;
+        draw(0);
+        canvas.classList.add('is-ready');
+        kick();
+      };
+      image.src = tunnel.dataset.atlas;
     };
 
     let prevY = scrollY;
@@ -855,32 +905,189 @@ void main(){
       const dy = y - prevY;
       prevY = y;
       if (!inView || still) return;
-      boost = Math.min(64, boost + Math.abs(dy) * 0.2);
+      boost = Math.min(70, boost + Math.abs(dy) * 0.14);
       const bottom = y + innerHeight >= doc.scrollHeight - 4;
-      if (bottom && !atBottom) boost = Math.max(boost, 58);
+      if (bottom && !atBottom) boost = Math.max(boost, 55);
       atBottom = bottom;
       kick();
     }, { passive: true });
 
-    if (finePointer && !still) {
-      footer.addEventListener('pointermove', (e) => {
-        const r = warpCanvas.getBoundingClientRect();
-        tox = (e.clientX - r.left - cx) * 0.12;
-        toy = (e.clientY - r.top - cy) * 0.12;
-      });
-      footer.addEventListener('pointerleave', () => { tox = 0; toy = 0; });
-    }
-
-    document.addEventListener('themechange', () => { readTheme(); if (still) render(0, 0); });
+    document.addEventListener('themechange', () => { readTheme(); if (still || !raf) draw(0); });
     readTheme();
     resize();
-    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(warpCanvas);
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
     else addEventListener('resize', resize);
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([en]) => {
-        inView = en.isIntersecting;
-        if (inView) kick();
-      }, { threshold: 0 }).observe(footer);
-    } else { inView = true; kick(); }
+      new IntersectionObserver(([en]) => { if (en.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(tunnel);
+      new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) kick(); }, { threshold: 0 }).observe(tunnel);
+    } else { inView = true; load(); }
+  }
+
+  /* ==========================================================================
+     About: a 3D Raspberry Pi Pico that turns over as you scroll
+     ========================================================================== */
+  const pico = $('[data-pico]');
+  if (pico) {
+    const view = $('.pico-view', pico);
+    const scene = $('.pico-scene', pico);
+    const board = $('.pico', pico);
+    const shadow = $('.pico-shadow', pico);
+    const still = reduce();
+    const D2R = Math.PI / 180;
+    const LIGHT = (() => { const v = [-0.35, -0.8, 0.5]; const l = Math.hypot(...v); return v.map((c) => c / l); })();
+    const rotX = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c]; };
+    const rotZ = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]]; };
+    const NORMALS = { front: [0, 0, 1], back: [0, 0, -1], n: [0, -1, 0], s: [0, 1, 0], w: [-1, 0, 0], e: [1, 0, 0] };
+    let pv = -1;
+    let tiltOff = 0, spinOff = 0, tTilt = 0, tSpin = 0;
+    let dSpin = 0, dFlip = 0, tdSpin = 0, tdFlip = 0;
+    let dragging = false, releasedAt = -1e9, sx = 0, sy = 0, bSpin = 0, bFlip = 0;
+    let mm = 9, raf = 0, inView = true;
+
+    // 0 when the board is just below the screen, 1 when it is near the top.
+    // The flip runs while its centre moves from 78% to 40% of the screen height, which every
+    // screen size reaches before the page runs out of scroll.
+    const progress = () => {
+      const r = view.getBoundingClientRect();
+      return clamp(1.1 - (r.top + r.height / 2) / innerHeight, 0, 1);
+    };
+
+    const render = () => {
+      raf = 0;
+      const target = still ? 1 : progress();
+      pv = pv < 0 ? target : pv + (target - pv) * 0.16;
+      tiltOff += (tTilt - tiltOff) * 0.12;
+      spinOff += (tSpin - spinOff) * 0.12;
+      const holding = !dragging && performance.now() - releasedAt < 900;
+      if (!dragging && !holding) {
+        const k = still ? 1 : 0.1;
+        dSpin += (tdSpin - dSpin) * k;
+        dFlip += (tdFlip - dFlip) * k;
+      }
+
+      // Lying on the table showing the chips, then lifting and turning over to show the pin labels.
+      const f = smoothstep(0.32, 0.7, pv);
+      const tilt = 56 - 30 * f + tiltOff;
+      const spin = -36 + 32 * smoothstep(0, 1, pv) + spinOff + dSpin;
+      const flip = 180 * f + dFlip;
+      const lift = Math.abs(Math.sin(flip * D2R)) * 11.5 * mm;
+      scene.style.transform = `rotateX(${tilt.toFixed(2)}deg) rotateZ(${spin.toFixed(2)}deg)`;
+      board.style.transform = `translateZ(${lift.toFixed(1)}px) rotateX(${flip.toFixed(2)}deg)`;
+
+      // Where each face points, and how much light it catches from the upper left.
+      const tR = tilt * D2R, sR = spin * D2R, fR = flip * D2R;
+      const facing = {};
+      const light = {};
+      for (const k in NORMALS) {
+        const v = rotX(rotZ(rotX(NORMALS[k], fR), sR), tR);
+        facing[k] = v[2];
+        light[k] = Math.max(0, v[0] * LIGHT[0] + v[1] * LIGHT[1] + v[2] * LIGHT[2]);
+      }
+      const front = light.front, back = light.back;
+      set(board, '--shade-front', 0.5 * (1 - front), 0.01);
+      set(board, '--shade-back', 0.5 * (1 - back), 0.01);
+      for (const k of ['n', 's', 'w', 'e']) set(board, `--s-${k}`, 0.12 + 0.6 * (1 - light[k]), 0.01);
+      set(board, '--sx', -14 + ((spin + 60) / 100) * 66, 0.5);
+      set(board, '--sxb', 52 - ((spin + 60) / 100) * 66, 0.5);
+      set(board, '--so', 0.04 + 0.13 * front, 0.005);
+      set(board, '--sob', 0.04 + 0.13 * back, 0.005);
+
+      // Skip drawing whatever faces away from the camera.
+      toggle('hide-front', facing.front < -0.08);
+      toggle('hide-back', facing.back < -0.08);
+      toggle('hide-parts', facing.front < -0.55);
+      for (const k of ['n', 's', 'w', 'e']) toggle(`cull-${k}`, facing[k] < -0.03);
+
+      // The shadow stays on the table and follows the board's footprint.
+      const up = lift / (11.5 * mm || 1);
+      const lx = Math.cos(sR), ly = Math.sin(sR) * Math.cos(tR);
+      const len = Math.hypot(lx, ly);
+      const across = Math.abs(lx * Math.cos(sR) * Math.cos(tR) + ly * Math.sin(sR)) / (len || 1);
+      const wide = len * (1.08 + up * 0.14);
+      const deep = Math.max(0.16, Math.abs(Math.cos(fR))) * across * (1.12 + up * 0.5);
+      shadow.style.transform = `translate(${((1.6 + up * 2.6) * mm).toFixed(1)}px, ${((2.6 + up * 3.4) * mm).toFixed(1)}px) ` +
+        `rotate(${Math.atan2(ly, lx).toFixed(4)}rad) scale(${wide.toFixed(3)}, ${deep.toFixed(3)})`;
+      shadow.style.opacity = (0.9 - up * 0.5).toFixed(3);
+
+      const busy = dragging || holding
+        || Math.abs(target - pv) > 0.0004
+        || Math.abs(tTilt - tiltOff) > 0.02 || Math.abs(tSpin - spinOff) > 0.02
+        || Math.abs(tdSpin - dSpin) > 0.05 || Math.abs(tdFlip - dFlip) > 0.05;
+      if (busy && (inView || dragging)) raf = requestAnimationFrame(render);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(render); };
+    const written = new Map();
+    function set(el, name, val, step) {
+      const prev = written.get(name);
+      if (prev !== undefined && Math.abs(prev - val) < step) return;
+      written.set(name, val);
+      el.style.setProperty(name, val.toFixed(3));
+    }
+    const classes = new Map();
+    function toggle(name, on) {
+      if (classes.get(name) === on) return;
+      classes.set(name, on);
+      board.classList.toggle(name, on);
+    }
+
+    const measure = () => { mm = scene.offsetWidth / 51 || mm; };
+    measure();
+    render();
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) kick(); }, { rootMargin: '120px 0px' }).observe(view);
+    }
+    addEventListener('scroll', () => { if (inView) kick(); }, { passive: true });
+    addEventListener('resize', () => { measure(); kick(); }, { passive: true });
+
+    // Tilt a little toward the cursor.
+    if (finePointer && !still) {
+      view.addEventListener('pointermove', (e) => {
+        if (dragging) return;
+        const r = view.getBoundingClientRect();
+        tTilt = -((e.clientY - r.top) / r.height - 0.5) * 12;
+        tSpin = ((e.clientX - r.left) / r.width - 0.5) * 14;
+        kick();
+      });
+      view.addEventListener('pointerleave', () => { tTilt = 0; tSpin = 0; kick(); });
+    }
+
+    // Drag to spin (sideways) or turn over (up and down). It eases back after you let go.
+    view.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      sx = e.clientX; sy = e.clientY; bSpin = dSpin; bFlip = dFlip;
+      try { view.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+      view.classList.add('is-dragging');
+      kick();
+    });
+    view.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dSpin = tdSpin = bSpin + (e.clientX - sx) * 0.5;
+      dFlip = tdFlip = bFlip - (e.clientY - sy) * 0.6;
+      kick();
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      view.classList.remove('is-dragging');
+      releasedAt = performance.now();
+      tdSpin = 0; tdFlip = 0;
+      kick();
+    };
+    view.addEventListener('pointerup', release);
+    view.addEventListener('pointercancel', release);
+    view.addEventListener('lostpointercapture', release);
+
+    // Arrow keys turn it while it has focus.
+    view.addEventListener('keydown', (e) => {
+      const m = { ArrowLeft: [-25, 0], ArrowRight: [25, 0], ArrowUp: [0, 45], ArrowDown: [0, -45] }[e.key];
+      if (!m) return;
+      e.preventDefault();
+      tdSpin += m[0];
+      tdFlip += m[1];
+      kick();
+    });
+    view.addEventListener('blur', () => { tdSpin = 0; tdFlip = 0; kick(); });
   }
 })();
