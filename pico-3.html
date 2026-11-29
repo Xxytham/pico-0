@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pico-3 · Ethan Rapoport</title>
-<meta name="description" content="Pico-3 project video.">
+<title>Pico-3: Distance and Speed Meter · Ethan Rapoport</title>
+<meta name="description" content="An ultrasonic sensor and an LCD screen that show distance and speed.">
 <meta name="theme-color" content="#0b0b0b">
-<meta property="og:title" content="Pico-3 · Ethan Rapoport">
-<meta property="og:description" content="Pico-3 project video.">
+<meta property="og:title" content="Pico-3: Distance and Speed Meter · Ethan Rapoport">
+<meta property="og:description" content="An ultrasonic sensor and an LCD screen that show distance and speed.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0b0b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e4ff3a'/%3E%3C/svg%3E">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t;}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=0fc73071">
+<link rel="stylesheet" href="assets/site.css?v=81efab7b">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="wordmark" href="./"><span class="led pulse" aria-hidden="true"></span>Ethan Rapoport</a>
+    <a class="wordmark" href="./">Ethan Rapoport</a>
     <nav class="header-nav" aria-label="Main">
       <a href="./#projects">Projects</a>
       <a href="./#about">About</a>
@@ -39,7 +39,7 @@
     <ol class="menu-list">
 <li><a href="pico-0.html" style="--i:0"><span class="menu-num">01</span><span class="menu-title">Pico-0-1</span><span class="menu-sub">Getting Started with Raspberry Pi Pico</span></a></li>
 <li><a href="pico-2.html" style="--i:1"><span class="menu-num">02</span><span class="menu-title">Pico-2</span><span class="menu-sub">Tilt Switch, Light Sensors and Servo</span></a></li>
-<li><a href="pico-3.html" style="--i:2" aria-current="page"><span class="menu-num">03</span><span class="menu-title">Pico-3</span><span class="menu-sub">Project video</span></a></li>
+<li><a href="pico-3.html" style="--i:2" aria-current="page"><span class="menu-num">03</span><span class="menu-title">Pico-3</span><span class="menu-sub">Distance and Speed Meter</span></a></li>
     </ol>
     <div class="menu-foot">
       <a href="./">Home</a>
@@ -53,29 +53,23 @@
 <article class="project">
   <header class="wrap p-hero">
     <a class="back fade-load" style="--d:.1s" href="./#projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All projects</a>
-    <p class="p-kicker eyebrow fade-load" style="--d:.2s"><span class="led yellow" aria-hidden="true"></span>Project 03 / 03 · Nov 2026</p>
+    <p class="p-kicker eyebrow fade-load" style="--d:.2s"><span class="led yellow" aria-hidden="true"></span>Project 03 / 03</p>
     <h1 class="display p-title"><span class="line"><span>Pico-3</span></span></h1>
-    <p class="p-name fade-load" style="--d:.3s">Project video</p>
-    <dl class="p-meta fade-load" style="--d:.45s"><div><dt>Course</dt><dd>GE1501 Cornerstone of Engineering 1</dd></div><div><dt>Date</dt><dd>November 2026</dd></div><div><dt>Built with</dt><dd>Raspberry Pi Pico, MicroPython</dd></div><div><dt>Format</dt><dd>Video</dd></div></dl>
+    <p class="p-name fade-load" style="--d:.3s">Distance and Speed Meter</p>
+    <dl class="p-meta fade-load" style="--d:.45s"><div><dt>Date</dt><dd>November 2026</dd></div><div><dt>Built with</dt><dd>Raspberry Pi Pico, MicroPython</dd></div><div><dt>Parts</dt><dd>Ultrasonic sensor, LCD screen</dd></div></dl>
   </header>
   
-  <div class="wrap p-body">
-    <nav class="toc" data-toc aria-label="On this page" data-reveal>
-      <p class="eyebrow">On this page</p>
-      <ol><li><a href="#video"><span class="n">01</span>Video</a></li></ol>
-    </nav>
+  <div class="wrap p-body no-toc">
+    
     <div class="p-content">
-      <p class="p-intro" data-reveal>A video of my Pico-3 project.</p>
-      <section class="p-section first" id="video" aria-labelledby="h-video">
-        <div class="s-head" data-reveal><span class="led yellow" aria-hidden="true"></span><p class="s-num">Video</p><h2 class="s-title" id="h-video">Watch it work</h2></div>
-        <div class="embed" data-reveal>
-          <iframe src="https://www.youtube-nocookie.com/embed/i5qnnIA4JPU?rel=0" title="Pico-3 video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
-        <div class="embed-links" data-reveal><span>Video hosted on YouTube</span><a href="https://youtu.be/i5qnnIA4JPU">Watch on YouTube ↗</a></div>
-      </section>
+      <p class="p-intro" data-reveal>An ultrasonic sensor measures how far away my hand is. The LCD screen shows the distance in cm, how fast my hand is moving in cm/s, and a bar graph.</p>
+      <div class="embed" data-reveal>
+        <iframe src="https://www.youtube-nocookie.com/embed/i5qnnIA4JPU?rel=0" title="Pico-3: distance and speed meter" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="embed-links" data-reveal><a href="https://youtu.be/i5qnnIA4JPU">Watch on YouTube ↗</a></div>
     </div>
   </div>
-  <nav class="pn" aria-label="More projects"><a href="pico-2.html"><span class="lbl">← Previous</span><span class="t">Pico-2</span><span class="s">Tilt Switch, Light Sensors and Servo</span></a><div class="pn-empty"><span class="lbl">Next project</span><span class="t">—</span><span class="s">That's the latest project</span></div></nav>
+  <nav class="pn" aria-label="More projects"><a href="pico-2.html"><span class="lbl">← Previous</span><span class="t">Pico-2</span><span class="s">Tilt Switch, Light Sensors and Servo</span></a><a href="./#projects"><span class="lbl">Back to →</span><span class="t">All projects</span></a></nav>
 </article>
 </main>
 
