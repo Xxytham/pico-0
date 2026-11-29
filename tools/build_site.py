@@ -144,6 +144,7 @@ def layout(*, title, description, body, current, is_home=False, progress=False):
 </main>
 
 <footer class="site-footer">
+  <canvas class="warp" data-warp aria-hidden="true"></canvas>
   <h2 class="sr-only">Thank you</h2>
   <div class="marquee" aria-hidden="true"><div class="marquee-track">{marquee_half}{marquee_half}</div></div>
   <div class="wrap"><div class="footer-grid">
@@ -238,7 +239,7 @@ def section_head(num_label, title, led=None):
     dot = f'<span class="led {led}" aria-hidden="true"></span>' if led else ''
     num = f'<p class="s-num">{E(num_label)}</p>' if num_label else ''
     return (f'<div class="s-head" data-reveal>{dot}{num}'
-            f'<h2 class="s-title">{E(title)}</h2></div>')
+            f'<h2 class="s-title"><span class="rise"><span>{E(title)}</span></span></h2></div>')
 
 
 def project_page(p, *, sections, meta, intro='', toc=(), cover=None, cover_caption=''):
@@ -311,6 +312,7 @@ def build_home():
     previews = ''.join(img(p['thumb'], p['thumb_alt'], loading='lazy') for p in PROJECTS)
 
     body = f'''<section class="hero" aria-label="Intro">
+  <canvas class="liquid" data-liquid data-src="images/hero-breadboard.jpg" aria-hidden="true"></canvas>
   <canvas class="dots" data-dots aria-hidden="true"></canvas>
   <div class="wrap hero-inner">
     <p class="eyebrow fade-load" style="--d:.15s">{COURSE} · {TERM}</p>
@@ -324,7 +326,7 @@ def build_home():
 
 <section class="projects" id="projects" aria-labelledby="projects-title">
   <div class="wrap section-head" data-reveal>
-    <h2 class="display section-title" id="projects-title">Projects</h2>
+    <h2 class="display section-title" id="projects-title"><span class="rise"><span>Projects</span></span></h2>
     <span class="count">({len(PROJECTS):02d})</span>
   </div>
   <ol class="project-list" data-project-list>
@@ -335,7 +337,7 @@ def build_home():
 
 <section class="about" id="about" aria-labelledby="about-title">
   <div class="wrap about-grid">
-    <h2 class="display section-title" id="about-title" data-reveal>About</h2>
+    <h2 class="display section-title" id="about-title" data-reveal><span class="rise"><span>About</span></span></h2>
     <div class="about-body">
       <p class="about-lede" data-reveal>My name is Ethan, and on this website you'll find my projects for Cornerstone of Engineering 1.</p>
       <p data-reveal>Each one is built around a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>

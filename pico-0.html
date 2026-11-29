@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=81efab7b">
+<link rel="stylesheet" href="assets/site.css?v=4db6722c">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -64,21 +64,21 @@
     <div class="p-content">
       
       <section class="p-section first" id="overview" aria-labelledby="h-overview">
-        <div class="s-head" data-reveal><h2 class="s-title" id="h-overview">What is this project?</h2></div>
+        <div class="s-head" data-reveal><h2 class="s-title" id="h-overview"><span class="rise"><span>What is this project?</span></span></h2></div>
         <div class="split media-right">
           <figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/overview.jpg" data-zoom aria-label="View larger: My workstation with the laptop, Pico kit, breadboard and Task 2 worksheet"><img src="images/pico-01/overview.jpg" alt="My workstation with the laptop, Pico kit, breadboard and Task 2 worksheet" width="1100" height="1100" loading="lazy" decoding="async"></a></figure>
           <div class="s-text" data-reveal><p>For Pico-0-1, I set up a Raspberry Pi Pico with MicroPython and built four breadboard circuits, each controlled by my own mapping in Thonny. I started with two LEDs blinking like a police siren flasher, then added a light sensor (LDR) to make an LED flash in the dark, used PWM to make an LED’s brightness follow the room’s brightness, and finished with an RGB LED that fades through the rainbow, plus a bonus version that translates light level into color on the visible rainbow spectrum.</p></div>
         </div>
       </section>
       <section class="p-section" id="goals" aria-labelledby="h-goals">
-        <div class="s-head" data-reveal><h2 class="s-title" id="h-goals">Goals</h2></div>
+        <div class="s-head" data-reveal><h2 class="s-title" id="h-goals"><span class="rise"><span>Goals</span></span></h2></div>
         <div class="split media-right">
           <figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/goals.jpg" data-zoom aria-label="View larger: RGB LED and light sensor wired together on the breadboard"><img src="images/pico-01/goals.jpg" alt="RGB LED and light sensor wired together on the breadboard" width="764" height="900" loading="lazy" decoding="async"></a></figure>
           <ul class="goals" data-reveal><li><span class="led siren" aria-hidden="true"></span><span><b>Challenge 1:</b> Flash two LEDs independently in a police-siren pattern</span></li><li><span class="led red" aria-hidden="true"></span><span><b>Challenge 2:</b> Make an LED blink like a warning light when the room gets dark, and turn off when it’s bright</span></li><li><span class="led yellow" aria-hidden="true"></span><span><b>Challenge 3:</b> Reverse the dimmer so the LED gets brighter as the room gets brighter</span></li><li><span class="led rgb" aria-hidden="true"></span><span><b>Challenge 4:</b> Cycle an RGB LED through the rainbow, then make it respond to an LDR by smoothly shifting color and ending on red in the dark</span></li></ul>
         </div>
       </section>
       <section class="p-section" id="siren" aria-labelledby="h-siren">
-        <div class="s-head" data-reveal><span class="led siren" aria-hidden="true"></span><p class="s-num">Challenge 1</p><h2 class="s-title" id="h-siren">Police siren</h2></div>
+        <div class="s-head" data-reveal><span class="led siren" aria-hidden="true"></span><p class="s-num">Challenge 1</p><h2 class="s-title" id="h-siren"><span class="rise"><span>Police siren</span></span></h2></div>
         <div class="split">
           <figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/siren.jpg" data-zoom aria-label="View larger: Two-LED siren circuit with the red LED lit"><img src="images/pico-01/siren.jpg" alt="Two-LED siren circuit with the red LED lit" width="764" height="900" loading="lazy" decoding="async"></a></figure>
           <div class="s-text" data-reveal>
@@ -89,7 +89,7 @@
         <div class="grid one" style="margin-top:32px"><figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/siren-wide.jpg" data-zoom aria-label="View larger: Red and yellow LEDs taking turns blinking"><img src="images/pico-01/siren-wide.jpg" alt="Red and yellow LEDs taking turns blinking" width="1600" height="551" loading="lazy" decoding="async"></a><figcaption>The red and yellow LEDs taking turns.</figcaption></figure></div>
       </section>
       <section class="p-section" id="blinker" aria-labelledby="h-blinker">
-        <div class="s-head" data-reveal><span class="led red" aria-hidden="true"></span><p class="s-num">Challenge 2</p><h2 class="s-title" id="h-blinker">LDR blinker</h2></div>
+        <div class="s-head" data-reveal><span class="led red" aria-hidden="true"></span><p class="s-num">Challenge 2</p><h2 class="s-title" id="h-blinker"><span class="rise"><span>LDR blinker</span></span></h2></div>
         <div class="split">
           <figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/blinker.jpg" data-zoom aria-label="View larger: Top-down view of the LDR and LED wiring"><img src="images/pico-01/blinker.jpg" alt="Top-down view of the LDR and LED wiring" width="764" height="900" loading="lazy" decoding="async"></a></figure>
           <div class="s-text" data-reveal>
@@ -100,7 +100,7 @@
         <div class="grid one" style="margin-top:32px"><figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/blinker-wide.jpg" data-zoom aria-label="View larger: ldr_on_off.py code in Thonny next to the LED off in light and on with the LDR covered"><img src="images/pico-01/blinker-wide.jpg" alt="ldr_on_off.py code in Thonny next to the LED off in light and on with the LDR covered" width="1600" height="551" loading="lazy" decoding="async"></a><figcaption>My ldr_on_off.py code, the LED off in room light, and the LED on with the LDR covered.</figcaption></figure></div>
       </section>
       <section class="p-section" id="dimmer" aria-labelledby="h-dimmer">
-        <div class="s-head" data-reveal><span class="led yellow" aria-hidden="true"></span><p class="s-num">Challenge 3</p><h2 class="s-title" id="h-dimmer">Reversed dimmer</h2></div>
+        <div class="s-head" data-reveal><span class="led yellow" aria-hidden="true"></span><p class="s-num">Challenge 3</p><h2 class="s-title" id="h-dimmer"><span class="rise"><span>Reversed dimmer</span></span></h2></div>
         <div class="split">
           <figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/dimmer.jpg" data-zoom aria-label="View larger: Top-down view of the dimmer circuit with the yellow LED lit"><img src="images/pico-01/dimmer.jpg" alt="Top-down view of the dimmer circuit with the yellow LED lit" width="764" height="900" loading="lazy" decoding="async"></a></figure>
           <div class="s-text" data-reveal>
@@ -111,7 +111,7 @@
         <div class="grid one" style="margin-top:32px"><figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/dimmer-wide.jpg" data-zoom aria-label="View larger: ldr_dimmer.py code in Thonny next to the yellow LED going from off to dim to bright"><img src="images/pico-01/dimmer-wide.jpg" alt="ldr_dimmer.py code in Thonny next to the yellow LED going from off to dim to bright" width="1800" height="620" loading="lazy" decoding="async"></a><figcaption>My ldr_dimmer.py code, then the LED going from off to dim to bright as I uncover the LDR.</figcaption></figure></div>
       </section>
       <section class="p-section" id="rainbow" aria-labelledby="h-rainbow">
-        <div class="s-head" data-reveal><span class="led rgb" aria-hidden="true"></span><p class="s-num">Challenge 4</p><h2 class="s-title" id="h-rainbow">RGB rainbow</h2></div>
+        <div class="s-head" data-reveal><span class="led rgb" aria-hidden="true"></span><p class="s-num">Challenge 4</p><h2 class="s-title" id="h-rainbow"><span class="rise"><span>RGB rainbow</span></span></h2></div>
         <div class="split">
           <figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/rainbow.jpg" data-zoom aria-label="View larger: Top-down view of the RGB LED circuit lit up"><img src="images/pico-01/rainbow.jpg" alt="Top-down view of the RGB LED circuit lit up" width="764" height="900" loading="lazy" decoding="async"></a></figure>
           <div class="s-text" data-reveal>
@@ -122,14 +122,14 @@
         <div class="grid one" style="margin-top:32px"><figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/rainbow-wide.jpg" data-zoom aria-label="View larger: rgb_led.py code in Thonny next to the RGB LED showing red, orange, green and blue"><img src="images/pico-01/rainbow-wide.jpg" alt="rgb_led.py code in Thonny next to the RGB LED showing red, orange, green and blue" width="1800" height="620" loading="lazy" decoding="async"></a><figcaption>My rgb_led.py code and the LED moving through red, orange, green and blue.</figcaption></figure></div>
       </section>
       <section class="p-section" id="bonus" aria-labelledby="h-bonus">
-        <div class="s-head" data-reveal><span class="led rgb" aria-hidden="true"></span><p class="s-num">Bonus</p><h2 class="s-title" id="h-bonus">Light-controlled color</h2></div>
+        <div class="s-head" data-reveal><span class="led rgb" aria-hidden="true"></span><p class="s-num">Bonus</p><h2 class="s-title" id="h-bonus"><span class="rise"><span>Light-controlled color</span></span></h2></div>
         <div class="split center">
           <figure class="m portrait-video" data-reveal><video src="videos/pico-01-bonus.mp4" poster="images/pico-01/bonus-poster.jpg" width="540" height="720" controls playsinline preload="metadata" aria-label="Video: covering the LDR changes the RGB LED’s color"></video><figcaption>Covering the LDR changes the RGB LED’s color.</figcaption></figure>
           <div class="s-text" data-reveal><p>With an LDR added, the RGB LED shows the room’s light level as a color instead of a brightness, shifting smoothly across the visible spectrum and landing on red at the darkest calibrated reading.</p></div>
         </div>
       </section>
       <section class="p-section" id="gallery" aria-labelledby="h-gallery">
-        <div class="s-head" data-reveal><h2 class="s-title" id="h-gallery">Gallery</h2></div>
+        <div class="s-head" data-reveal><h2 class="s-title" id="h-gallery"><span class="rise"><span>Gallery</span></span></h2></div>
         <div class="grid two gallery"><figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-01/gallery-siren.jpg" data-zoom aria-label="View larger: Police siren circuit with my name card"><img src="images/pico-01/gallery-siren.jpg" alt="Police siren circuit with my name card" width="1200" height="546" loading="lazy" decoding="async"></a><figcaption>Two LEDs, red and yellow, blinking like a police flasher</figcaption></figure><figure class="m" data-reveal style="--d:0.06s"><a class="zoom" href="images/pico-01/gallery-blinker.jpg" data-zoom aria-label="View larger: LDR blinker circuit with my name card"><img src="images/pico-01/gallery-blinker.jpg" alt="LDR blinker circuit with my name card" width="1200" height="546" loading="lazy" decoding="async"></a><figcaption>A red LED that flashes when it gets too dark</figcaption></figure><figure class="m" data-reveal style="--d:0.12s"><a class="zoom" href="images/pico-01/gallery-dimmer.jpg" data-zoom aria-label="View larger: Reversed dimmer circuit with my name card"><img src="images/pico-01/gallery-dimmer.jpg" alt="Reversed dimmer circuit with my name card" width="1200" height="547" loading="lazy" decoding="async"></a><figcaption>A yellow LED whose brightness follows the room’s brightness</figcaption></figure><figure class="m" data-reveal style="--d:0.18s"><a class="zoom" href="images/pico-01/gallery-rainbow.jpg" data-zoom aria-label="View larger: RGB rainbow circuit with my name card"><img src="images/pico-01/gallery-rainbow.jpg" alt="RGB rainbow circuit with my name card" width="1200" height="547" loading="lazy" decoding="async"></a><figcaption>An RGB LED that cycles through the rainbow</figcaption></figure></div>
       </section>
     </div>
@@ -139,6 +139,7 @@
 </main>
 
 <footer class="site-footer">
+  <canvas class="warp" data-warp aria-hidden="true"></canvas>
   <h2 class="sr-only">Thank you</h2>
   <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span></div></div>
   <div class="wrap"><div class="footer-grid">
@@ -150,6 +151,6 @@
     <a class="to-top" href="#top">Back to top ↑</a>
   </div></div>
 </footer>
-<script src="assets/site.js?v=a8889f63" defer></script>
+<script src="assets/site.js?v=f9fe4efb" defer></script>
 </body>
 </html>

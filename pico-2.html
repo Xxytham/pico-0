@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=81efab7b">
+<link rel="stylesheet" href="assets/site.css?v=4db6722c">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -64,7 +64,7 @@
     <div class="p-content">
       <p class="p-intro" data-reveal>This project has four circuits. In the first two, a tilt switch turns an LED on and off. In the third, a servo turns two light sensors toward a light. For the homework, I made a box lid that opens when you put your hand near it.</p>
       <section class="p-section first" id="step1" aria-labelledby="h-step1">
-        <div class="s-head" data-reveal><span class="led yellow" aria-hidden="true"></span><p class="s-num">Step 1</p><h2 class="s-title" id="h-step1">Tilt switch, no code</h2></div>
+        <div class="s-head" data-reveal><span class="led yellow" aria-hidden="true"></span><p class="s-num">Step 1</p><h2 class="s-title" id="h-step1"><span class="rise"><span>Tilt switch, no code</span></span></h2></div>
         <div class="s-text" data-reveal><p>When the board is flat the LED is on, and when I tilt it the LED turns off. There is no code here. The Pico only gives power, and the tilt switch is part of the loop, so tilting it breaks the loop and the LED loses power.</p><p>The problem I solved was making the LED react to tilting without writing any code.</p></div>
         <p class="callout" data-reveal><b>Wiring</b>3V3(OUT) (pin 36) → tilt switch → 220 Ω resistor → LED long leg (+) → LED short leg (−) → GND (pin 38).</p>
 <div class="sub" data-reveal><h3>Circuit diagram</h3></div>
@@ -75,7 +75,7 @@
 <div class="grid two"><figure class="m" data-reveal style="--d:0.00s"><a class="zoom" href="images/pico-2/step1-flat.jpg" data-zoom aria-label="View larger: Board flat with the green LED on"><img src="images/pico-2/step1-flat.jpg" alt="Board flat with the green LED on" width="1600" height="901" loading="lazy" decoding="async"></a><figcaption>Flat: the LED is on.</figcaption></figure><figure class="m" data-reveal style="--d:0.06s"><a class="zoom" href="images/pico-2/step1-tilted.jpg" data-zoom aria-label="View larger: Board tilted onto its side with the LED off"><img src="images/pico-2/step1-tilted.jpg" alt="Board tilted onto its side with the LED off" width="1600" height="901" loading="lazy" decoding="async"></a><figcaption>Tilted: the LED is off.</figcaption></figure></div>
       </section>
       <section class="p-section" id="step2" aria-labelledby="h-step2">
-        <div class="s-head" data-reveal><span class="led red" aria-hidden="true"></span><p class="s-num">Step 2</p><h2 class="s-title" id="h-step2">Tilt switch with code</h2></div>
+        <div class="s-head" data-reveal><span class="led red" aria-hidden="true"></span><p class="s-num">Step 2</p><h2 class="s-title" id="h-step2"><span class="rise"><span>Tilt switch with code</span></span></h2></div>
         <div class="s-text" data-reveal><p>This uses the same parts, but now the Pico reads the tilt switch. The LED is off when the board is flat and turns on when I tilt it, which is the opposite of Step 1. The code checks the switch over and over and sets the LED to match it.</p><p>I didn&#x27;t need a resistor on the switch, because I turned on the Pico&#x27;s built-in pull-up resistor in the code.</p></div>
         <p class="callout" data-reveal><b>Wiring</b>GP15 (pin 20) → tilt switch → GND, using the Pico&#x27;s internal pull-up. GP16 (pin 21) → 220 Ω resistor → LED long leg; LED short leg → GND.</p>
 <div class="sub" data-reveal><h3>The circuit</h3></div>
@@ -96,7 +96,7 @@
 <span class="ln" data-n="11">    time.sleep(<span class="t-n">0.05</span>)</span></code></pre></div>
       </section>
       <section class="p-section" id="step3" aria-labelledby="h-step3">
-        <div class="s-head" data-reveal><span class="led green" aria-hidden="true"></span><p class="s-num">Step 3</p><h2 class="s-title" id="h-step3">Sun tracker</h2></div>
+        <div class="s-head" data-reveal><span class="led green" aria-hidden="true"></span><p class="s-num">Step 3</p><h2 class="s-title" id="h-step3"><span class="rise"><span>Sun tracker</span></span></h2></div>
         <div class="s-text" data-reveal><p>Two light sensors sit on the servo with a small cardboard wall between them (cut from a gum package), so one sees the left side and one sees the right side. The servo turns toward whichever side is brighter, and the green LED turns on when it is pointing at the light.</p><p>At first the servo just kept turning to one end. The sensors weren&#x27;t on the servo yet, so turning it didn&#x27;t change what they saw. Once I put them on the servo, it started following the light. I also made the code take a few readings and average them, and move in bigger steps when the light is far off and smaller steps when it&#x27;s close.</p></div>
         <p class="callout" data-reveal><b>Wiring</b>Each LDR runs from 3V3(OUT) (pin 36) to an ADC pin, with a 10 kΩ resistor from that pin to GND (a voltage divider): left LDR → GP26 (pin 31), right LDR → GP27 (pin 32). Servo: 5 V → VBUS (pin 40), GND → GND, signal → GP16 (pin 21). Indicator LED: GP17 (pin 22) → 220 Ω → LED → GND.</p>
 <div class="sub" data-reveal><h3>The circuit</h3></div>
@@ -192,7 +192,7 @@
 <span class="ln" data-n="72">    time.sleep(<span class="t-n">0.02</span>)</span></code></pre><button class="code-more" type="button" aria-expanded="false" data-lines="72">Show all 72 lines ↓</button></div>
       </section>
       <section class="p-section" id="homework" aria-labelledby="h-homework">
-        <div class="s-head" data-reveal><span class="led blue" aria-hidden="true"></span><p class="s-num">Homework project</p><h2 class="s-title" id="h-homework">Automatic lid opener</h2></div>
+        <div class="s-head" data-reveal><span class="led blue" aria-hidden="true"></span><p class="s-num">Homework project</p><h2 class="s-title" id="h-homework"><span class="rise"><span>Automatic lid opener</span></span></h2></div>
         <div class="s-text" data-reveal><p>When you put your hand near the box, the lid opens. About 8 seconds after you take your hand away, it closes again. The knob sets how far the lid opens, and the servo moves one degree at a time so the lid moves slowly.</p><p>The hard part was getting the servo to lift the lid. A string and a servo inside the box were both too weak, and when the servo jumped straight to its angle it ripped itself off the glue. I superglued it on and made it move slowly. I also set the closed angle to 40° so it stops when the lid is shut, and made the lid stay open for 8 seconds so I had time to turn the knob.</p></div>
         <p class="callout" data-reveal><b>Wiring</b>Obstacle avoidance module: VCC → 3V3(OUT) (pin 36), GND → GND, OUT → GP14 (pin 19); it outputs 0 when it sees something close. Potentiometer: outer legs → 3V3 and GND, middle leg → GP26 (pin 31). Servo: 5 V → VBUS (pin 40), GND → GND, signal → GP16 (pin 21).</p>
 <div class="sub" data-reveal><h3>The circuit</h3></div>
@@ -279,6 +279,7 @@
 </main>
 
 <footer class="site-footer">
+  <canvas class="warp" data-warp aria-hidden="true"></canvas>
   <h2 class="sr-only">Thank you</h2>
   <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span><span>Thank you</span><span class="star">✦</span><span class="outline">Thank you</span><span class="star">✦</span></div></div>
   <div class="wrap"><div class="footer-grid">
@@ -290,6 +291,6 @@
     <a class="to-top" href="#top">Back to top ↑</a>
   </div></div>
 </footer>
-<script src="assets/site.js?v=a8889f63" defer></script>
+<script src="assets/site.js?v=f9fe4efb" defer></script>
 </body>
 </html>
