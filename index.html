@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=a8461801">
+<link rel="stylesheet" href="assets/site.css?v=712c50c0">
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -22,7 +22,7 @@
   <div class="wrap header-inner">
     <a class="wordmark" href="#top">Ethan Rapoport</a>
     <nav class="header-nav" aria-label="Main">
-      <a href="#projects">Projects</a>
+      <a href="pico-0.html">Pico-0-1</a><a href="pico-2.html">Pico-2</a><a href="pico-3.html">Pico-3</a>
       <a href="#about">About</a>
     </nav>
     <div class="header-actions">
@@ -63,6 +63,41 @@
   </div>
 </section>
 
+<section class="projects" id="projects" aria-labelledby="projects-title">
+  <div class="wrap section-head">
+    <h2 class="display section-title" id="projects-title">Projects</h2>
+  </div>
+  <ol class="project-list" data-project-list>
+      <li><a class="row" href="pico-0.html">
+        <span class="wrap row-inner">
+          <span class="row-num">01</span>
+          <span class="row-main"><span class="row-title">Pico-0-1</span><span class="row-sub">Getting Started with Raspberry Pi Pico</span></span>
+          <span class="row-date">Oct 2026</span>
+          <span class="row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <img src="images/pico-01/hero.jpg" alt="" width="863" height="1000" loading="lazy" decoding="async" class="row-thumb">
+        </span>
+      </a></li>
+      <li><a class="row" href="pico-2.html">
+        <span class="wrap row-inner">
+          <span class="row-num">02</span>
+          <span class="row-main"><span class="row-title">Pico-2</span><span class="row-sub">Tilt Switch, Light Sensors and Servo</span></span>
+          <span class="row-date">Nov 2026</span>
+          <span class="row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <img src="images/pico-2/hw-open.jpg" alt="" width="1600" height="901" loading="lazy" decoding="async" class="row-thumb">
+        </span>
+      </a></li>
+      <li><a class="row" href="pico-3.html">
+        <span class="wrap row-inner">
+          <span class="row-num">03</span>
+          <span class="row-main"><span class="row-title">Pico-3</span><span class="row-sub">Distance and Speed Meter</span></span>
+          <span class="row-date">Nov 2026</span>
+          <span class="row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <img src="images/pico-3/cover.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" class="row-thumb">
+        </span>
+      </a></li>
+  </ol>
+</section>
+
 <section class="expand" data-expand aria-label="Built by hand">
   <div class="expand-sticky">
     <div class="expand-media"><img src="images/expand-lid.jpg" alt="Box of orange ping-pong balls with its lid opened by a servo, next to the breadboard circuit" width="2200" height="1238" loading="lazy" decoding="async"></div>
@@ -71,55 +106,15 @@
   </div>
 </section>
 
-<section class="projects" id="projects" aria-labelledby="projects-title">
-  <div class="wrap section-head" data-reveal>
-    <h2 class="display section-title" id="projects-title"><span class="rise"><span>Projects</span></span></h2>
-    <span class="count">(03)</span>
-  </div>
-  <ol class="project-list" data-project-list>
-      <li data-reveal style="--d:0.00s"><a class="row" href="pico-0.html">
-        <span class="wrap row-inner">
-          <span class="row-num">01</span>
-          <span class="row-main"><span class="row-title">Pico-0-1</span><span class="row-sub">Getting Started with Raspberry Pi Pico</span></span>
-          <span class="row-tags"><span class="tag">LEDs</span><span class="tag">Light sensor</span><span class="tag">PWM</span></span>
-          <span class="row-date">Oct 2026</span>
-          <span class="row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          <img src="images/pico-01/hero.jpg" alt="" width="863" height="1000" loading="lazy" decoding="async" class="row-thumb">
-        </span>
-      </a></li>
-      <li data-reveal style="--d:0.08s"><a class="row" href="pico-2.html">
-        <span class="wrap row-inner">
-          <span class="row-num">02</span>
-          <span class="row-main"><span class="row-title">Pico-2</span><span class="row-sub">Tilt Switch, Light Sensors and Servo</span></span>
-          <span class="row-tags"><span class="tag">Tilt switch</span><span class="tag">LDRs</span><span class="tag">Servo</span></span>
-          <span class="row-date">Nov 2026</span>
-          <span class="row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          <img src="images/pico-2/hw-open.jpg" alt="" width="1600" height="901" loading="lazy" decoding="async" class="row-thumb">
-        </span>
-      </a></li>
-      <li data-reveal style="--d:0.16s"><a class="row" href="pico-3.html">
-        <span class="wrap row-inner">
-          <span class="row-num">03</span>
-          <span class="row-main"><span class="row-title">Pico-3</span><span class="row-sub">Distance and Speed Meter</span></span>
-          <span class="row-tags"><span class="tag">Ultrasonic sensor</span><span class="tag">LCD</span></span>
-          <span class="row-date">Nov 2026</span>
-          <span class="row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          <img src="images/pico-3/cover.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" class="row-thumb">
-        </span>
-      </a></li>
-  </ol>
-  <div class="preview" aria-hidden="true"><div class="preview-inner"><img src="images/pico-01/hero.jpg" alt="RGB LED glowing blue on the breadboard" width="863" height="1000" loading="lazy" decoding="async"><img src="images/pico-2/hw-open.jpg" alt="Box of ping-pong balls with the lid opened by a servo" width="1600" height="901" loading="lazy" decoding="async"><img src="images/pico-3/cover.jpg" alt="Breadboard circuit with an LCD screen and an ultrasonic sensor" width="1280" height="720" loading="lazy" decoding="async"></div></div>
-</section>
-
 <section class="about" id="about" aria-labelledby="about-title">
   <div class="wrap about-grid">
     <div class="about-copy">
-      <h2 class="display section-title" id="about-title" data-reveal><span class="rise"><span>About</span></span></h2>
-      <p class="about-lede" data-reveal>My name is Ethan, and on this website you'll find my projects for Cornerstone of Engineering 1.</p>
-      <p data-reveal>Each one is built around a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>
+      <h2 class="display section-title" id="about-title">About</h2>
+      <p class="about-lede">My name is Ethan, and on this website you'll find my projects for Cornerstone of Engineering 1.</p>
+      <p>Each one is built around a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>
     </div>
-    <figure class="pico-stage" data-pico data-reveal>
-      <div class="pico-view" role="img" tabindex="0" aria-label="3D model of a Raspberry Pi Pico. Scroll to flip it over and see the pin labels on the back; the pins I used in Pico-2 are lit: GP14, GP15, GP16, GP17, GP26, GP27, 3V3(OUT), GND and VBUS. Drag it, or use the arrow keys, to turn it.">
+    <figure class="pico-stage" data-pico>
+      <div class="pico-view" role="img" tabindex="0" aria-label="3D model of a Raspberry Pi Pico. Drag it, or use the arrow keys, to turn it. The Back button shows the pin labels; the pins I used in Pico-2 are lit: GP14, GP15, GP16, GP17, GP26, GP27, 3V3(OUT), GND and VBUS.">
         <div class="pico-shadow"></div>
         <div class="pico-scene">
           <div class="pico">
@@ -129,7 +124,14 @@
           </div>
         </div>
       </div>
-      <figcaption class="pico-cap"><span>Drag to spin</span><span><i class="pin-dot" aria-hidden="true"></i>Pins used in Pico-2</span></figcaption>
+      <figcaption class="pico-controls">
+        <span class="pico-buttons" role="group" aria-label="Turn the board">
+          <button type="button" data-pico-side="front" aria-pressed="true">Front</button>
+          <button type="button" data-pico-side="back" aria-pressed="false">Back</button>
+        </span>
+        <span class="pico-hint">Drag to turn it</span>
+        <span class="pico-legend"><i class="pin-dot" aria-hidden="true"></i>Pins used in Pico-2</span>
+      </figcaption>
     </figure>
   </div>
 </section>
@@ -149,6 +151,6 @@
     </div></div></div>
   </div>
 </footer>
-<script src="assets/site.js?v=7883035a" defer></script>
+<script src="assets/site.js?v=983ce180" defer></script>
 </body>
 </html>

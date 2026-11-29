@@ -50,7 +50,7 @@
       t.ready.then(() => {
         doc.animate(
           { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-          { duration: 700, easing: EASE, pseudoElement: '::view-transition-new(root)' }
+          { duration: 450, easing: EASE, pseudoElement: '::view-transition-new(root)' }
         );
       }).catch(() => {});
       t.finished.finally(() => doc.classList.remove('theme-vt'));
@@ -60,28 +60,19 @@
   /* ---------- Header + progress ---------- */
   const header = $('.site-header');
   const bar = $('.progress span');
-  let lastY = scrollY;
   let ticking = false;
   const onScroll = () => {
     ticking = false;
     const y = scrollY;
-    if (header) {
-      header.classList.toggle('is-scrolled', y > 8);
-      if (!doc.classList.contains('menu-open')) {
-        if (y > lastY + 4 && y > 260) header.classList.add('is-hidden');
-        else if (y < lastY - 4 || y < 260) header.classList.remove('is-hidden');
-      }
-    }
+    if (header) header.classList.toggle('is-scrolled', y > 8);
     if (bar) {
       const max = doc.scrollHeight - innerHeight;
       bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
     }
-    lastY = y;
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', onScroll, { passive: true });
   onScroll();
-  if (header) header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
   /* ---------- Menu overlay ---------- */
   const menu = $('#menu');
@@ -95,7 +86,6 @@
     if (open) {
       menu.removeAttribute('inert');
       menu.setAttribute('aria-hidden', 'false');
-      if (header) header.classList.remove('is-hidden');
     } else {
       menu.setAttribute('inert', '');
       menu.setAttribute('aria-hidden', 'true');
@@ -107,40 +97,6 @@
     if (e.key === 'Escape' && doc.classList.contains('menu-open')) { setMenu(false); if (menuBtn) menuBtn.focus(); }
   });
   addEventListener('pageshow', () => setMenu(false));
-
-  /* ---------- Scroll reveals ---------- */
-  const reveals = $$('[data-reveal]');
-  if ('IntersectionObserver' in window && !reduce()) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add('is-in'));
-  }
-
-  /* ---------- Count-up numbers ---------- */
-  const counters = $$('[data-count]');
-  if (counters.length && 'IntersectionObserver' in window && !reduce()) {
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
-    const run = (el) => {
-      const target = Number(el.dataset.count);
-      const t0 = performance.now();
-      const step = (now) => {
-        const p = Math.min(1, (now - t0) / 1200);
-        el.textContent = Math.round(target * ease(p)).toString();
-        if (p < 1) requestAnimationFrame(step);
-      };
-      el.textContent = '0';
-      requestAnimationFrame(step);
-    };
-    const cio = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { run(en.target); cio.unobserve(en.target); } });
-    }, { threshold: .6 });
-    counters.forEach((el) => cio.observe(el));
-  }
 
   /* ==========================================================================
      Hero: breadboard dots + a liquid window onto the real breadboard
@@ -484,48 +440,6 @@ void main(){
     }
   }
 
-  /* ---------- Project list: preview that follows the cursor ---------- */
-  const list = $('[data-project-list]');
-  const preview = $('.preview');
-  if (list && preview && finePointer) {
-    const imgs = $$('img', preview);
-    const rows = $$('.row', list);
-    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, shown = false, current = -1;
-    const smooth = reduce() ? 1 : .14;
-    const tick = () => {
-      const dx = tx - x;
-      x += dx * smooth;
-      y += (ty - y) * smooth;
-      const rot = reduce() ? 0 : Math.max(-8, Math.min(8, dx * .05));
-      preview.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(${rot.toFixed(2)}deg)`;
-      if (Math.abs(dx) > .2 || Math.abs(ty - y) > .2) raf = requestAnimationFrame(tick);
-      else raf = 0;
-    };
-    list.addEventListener('pointermove', (e) => {
-      tx = e.clientX; ty = e.clientY;
-      if (!shown) { x = tx; y = ty; }
-      if (!raf) raf = requestAnimationFrame(tick);
-    });
-    rows.forEach((row, i) => {
-      row.addEventListener('pointerenter', () => {
-        if (current !== i) {
-          // The new photo wipes up over the previous one.
-          imgs.forEach((im, j) => {
-            im.classList.toggle('is-prev', j === current);
-            im.classList.toggle('is-active', j === i);
-          });
-          current = i;
-        }
-        preview.classList.add('is-visible');
-        shown = true;
-      });
-    });
-    list.addEventListener('pointerleave', () => { preview.classList.remove('is-visible'); shown = false; });
-    addEventListener('scroll', () => {
-      if (shown && !list.matches(':hover')) { preview.classList.remove('is-visible'); shown = false; }
-    }, { passive: true });
-  }
-
   /* ---------- Table of contents: highlight current section ---------- */
   const tocLinks = $$('[data-toc] a');
   if (tocLinks.length && 'IntersectionObserver' in window) {
@@ -559,15 +473,6 @@ void main(){
           copy.textContent = 'Selected';
         }
         setTimeout(() => { copy.textContent = 'Copy'; }, 1800);
-      });
-    }
-    const more = $('.code-more', block);
-    if (more) {
-      more.addEventListener('click', () => {
-        const open = block.classList.toggle('is-open');
-        more.setAttribute('aria-expanded', String(open));
-        more.textContent = open ? 'Show less ↑' : `Show all ${more.dataset.lines} lines ↓`;
-        if (!open) block.scrollIntoView({ block: 'nearest', behavior: reduce() ? 'auto' : 'smooth' });
       });
     }
   });
@@ -658,7 +563,7 @@ void main(){
         img.classList.add('is-ready');
         const frames = flight(zooms[idx]);
         if (frames) {
-          anim = img.animate(frames, { duration: 700, easing: EASE });
+          anim = img.animate(frames, { duration: 420, easing: EASE });
           anim.onfinish = () => { anim = null; };
         }
         requestAnimationFrame(() => { img.style.transition = ''; });
@@ -682,7 +587,7 @@ void main(){
       };
       if (frames) {
         img.style.transition = 'none';
-        anim = img.animate([frames[1], frames[0]], { duration: 560, easing: EASE, fill: 'forwards' });
+        anim = img.animate([frames[1], frames[0]], { duration: 340, easing: EASE, fill: 'forwards' });
         anim.onfinish = () => {
           img.classList.remove('is-ready');
           if (anim) anim.cancel();
@@ -691,7 +596,7 @@ void main(){
         };
       } else {
         img.classList.remove('is-ready');
-        setTimeout(done, 320);
+        setTimeout(done, 250);
       }
     };
 
@@ -768,7 +673,7 @@ void main(){
       const p = clamp(-r.top / (span || 1), 0, 1);
       if (Math.abs(p - lastP) < 0.0004) return;
       lastP = p;
-      const e = easeInOut(clamp(p / 0.72, 0, 1));
+      const e = easeInOut(clamp(p / 0.6, 0, 1));
       const k = 1 - e;
       media.style.clipPath = `inset(${(inset[0] * k).toFixed(1)}px ${(inset[1] * k).toFixed(1)}px ` +
         `${(inset[2] * k).toFixed(1)}px ${(inset[3] * k).toFixed(1)}px round ${(18 * k).toFixed(1)}px)`;
@@ -778,7 +683,7 @@ void main(){
       left.style.transform = stacked.matches ? `translateY(${-push}px)` : `translateX(${-push}px)`;
       right.style.transform = stacked.matches ? `translateY(${push}px)` : `translateX(${push}px)`;
       left.style.opacity = right.style.opacity = fade;
-      const c = smoothstep(0.74, 0.92, p);
+      const c = smoothstep(0.6, 0.78, p);
       cap.style.opacity = c.toFixed(3);
       cap.style.transform = `translateY(${((1 - c) * 12).toFixed(1)}px)`;
       cap.classList.toggle('is-on', c > 0.5);
@@ -924,7 +829,193 @@ void main(){
   }
 
   /* ==========================================================================
-     About: a 3D Raspberry Pi Pico that turns over as you scroll
+     Footer: "Thank you" made of breadboard dots that scatter and come back
+     ========================================================================== */
+  const thanks = tunnel && $('.tunnel-title', tunnel);
+  if (thanks && !reduce() && document.createElement('canvas').getContext) {
+    const cvs = document.createElement('canvas');
+    cvs.className = 'tunnel-dots';
+    cvs.setAttribute('aria-hidden', 'true');
+    thanks.insertAdjacentElement('afterend', cvs);
+    const ctx = cvs.getContext('2d');
+    let hx, hy, x, y, vx, vy, seed;      // home position, position, velocity, per-dot randomness
+    let count = 0, step = 4, dot = 2.6, reach = 100;
+    let dpr = 1, raf = 0, last = 0, inView = false, built = false, intro = true;
+    let px = -1e5, py = -1e5, pointing = false;
+    let ink = '243,243,238', glow = '228,255,58';
+
+    const readTheme = () => {
+      ink = hexToRgb(cssVar('--fg', '#f3f3ee'), ink);
+      glow = cssVar('--glow', glow);
+    };
+
+    const build = () => {
+      const box = tunnel.getBoundingClientRect();
+      const title = thanks.getBoundingClientRect();
+      if (!box.width || !title.width) return false;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      cvs.width = Math.round(box.width * dpr);
+      cvs.height = Math.round(box.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Draw the title off-screen in the same font, then sample it on a grid.
+      const cs = getComputedStyle(thanks);
+      const size = parseFloat(cs.fontSize);
+      step = Math.max(3, Math.round(size / 34));
+      dot = Math.max(1.6, step * 0.66);
+      reach = clamp(size * 0.62, 60, 130);
+      const w = Math.ceil(title.width), h = Math.ceil(title.height);
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const o = off.getContext('2d');
+      o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      if ('fontStretch' in o) o.fontStretch = 'expanded';
+      o.textAlign = 'center';
+      o.textBaseline = 'middle';
+      const text = thanks.textContent.trim();
+      const pad = parseFloat(cs.paddingLeft) || 0;
+      const want = w - pad * 2;
+      const got = o.measureText(text).width || want;
+      o.setTransform(want / got, 0, 0, 1, w / 2, h / 2 + size * 0.04);
+      o.fillStyle = '#000';
+      o.fillText(text, 0, 0);
+      const data = o.getImageData(0, 0, w, h).data;
+      const pts = [];
+      for (let yy = Math.floor(step / 2); yy < h; yy += step) {
+        for (let xx = Math.floor(step / 2); xx < w; xx += step) {
+          if (data[(yy * w + xx) * 4 + 3] > 120) pts.push(xx, yy);
+        }
+      }
+      count = pts.length / 2;
+      hx = new Float32Array(count); hy = new Float32Array(count);
+      x = new Float32Array(count); y = new Float32Array(count);
+      vx = new Float32Array(count); vy = new Float32Array(count);
+      seed = new Float32Array(count);
+      const ox = title.left - box.left, oy = title.top - box.top;
+      for (let i = 0; i < count; i++) {
+        hx[i] = ox + pts[i * 2];
+        hy[i] = oy + pts[i * 2 + 1];
+        seed[i] = Math.random();
+        if (intro) {
+          // Start scattered so the words assemble the first time you reach them.
+          const a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 420;
+          x[i] = hx[i] + Math.cos(a) * r;
+          y[i] = hy[i] + Math.sin(a) * r * 0.7;
+        } else {
+          x[i] = hx[i]; y[i] = hy[i];
+        }
+        vx[i] = 0; vy[i] = 0;
+      }
+      tunnel.classList.add('has-dots');
+      built = true;
+      return true;
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, cvs.width / dpr, cvs.height / dpr);
+      const half = dot / 2;
+      ctx.fillStyle = `rgb(${ink})`;
+      for (let i = 0; i < count; i++) {
+        const off = Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]);
+        if (off < 6) ctx.fillRect(x[i] - half, y[i] - half, dot, dot);
+      }
+      // Dots that have been knocked loose glow like LEDs.
+      for (let band = 1; band <= 3; band++) {
+        ctx.fillStyle = `rgba(${glow},${(0.45 + band * 0.18).toFixed(2)})`;
+        const lo = band === 1 ? 6 : band === 2 ? 40 : 120;
+        const hi = band === 1 ? 40 : band === 2 ? 120 : 1e9;
+        for (let i = 0; i < count; i++) {
+          const off = Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]);
+          if (off >= lo && off < hi) ctx.fillRect(x[i] - half, y[i] - half, dot, dot);
+        }
+      }
+    };
+
+    const tick = (stamp) => {
+      raf = 0;
+      if (!inView || !built) return;
+      const dt = last ? Math.min(2.5, (stamp - last) / 16.667) : 1;
+      last = stamp;
+      const r2 = reach * reach;
+      const spring = (intro ? 0.022 : 0.03) * dt;
+      const damp = Math.pow(0.86, dt);
+      let energy = 0;
+      for (let i = 0; i < count; i++) {
+        let ax = (hx[i] - x[i]) * spring;
+        let ay = (hy[i] - y[i]) * spring;
+        if (pointing) {
+          const dx = x[i] - px, dy = y[i] - py;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < r2) {
+            // Push away from the pointer with a little swirl, so the letters break up like sand.
+            const d = Math.sqrt(d2) || 1;
+            const f = (1 - d2 / r2) * (2.2 + seed[i] * 2.6) * dt;
+            ax += (dx / d) * f - (dy / d) * f * 0.55;
+            ay += (dy / d) * f + (dx / d) * f * 0.55;
+          }
+        }
+        vx[i] = (vx[i] + ax) * damp;
+        vy[i] = (vy[i] + ay) * damp;
+        x[i] += vx[i] * dt;
+        y[i] += vy[i] * dt;
+        energy += Math.abs(vx[i]) + Math.abs(vy[i]) + Math.abs(hx[i] - x[i]) * 0.02 + Math.abs(hy[i] - y[i]) * 0.02;
+      }
+      draw();
+      if (energy / Math.max(1, count) > 0.012 || pointing) raf = requestAnimationFrame(tick);
+      else {
+        intro = false;
+        for (let i = 0; i < count; i++) { x[i] = hx[i]; y[i] = hy[i]; vx[i] = 0; vy[i] = 0; }
+        draw();
+        last = 0;
+      }
+    };
+    const kick = () => { if (inView && built && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
+
+    const setPoint = (cx, cy) => {
+      const r = tunnel.getBoundingClientRect();
+      px = cx - r.left;
+      py = cy - r.top;
+      pointing = true;
+      kick();
+    };
+    const clear = () => { pointing = false; px = py = -1e5; kick(); };
+    if (finePointer) {
+      tunnel.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') setPoint(e.clientX, e.clientY); });
+      tunnel.addEventListener('pointerleave', clear);
+    } else {
+      tunnel.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) setPoint(t.clientX, t.clientY); }, { passive: true });
+      tunnel.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) setPoint(t.clientX, t.clientY); }, { passive: true });
+      tunnel.addEventListener('touchend', clear, { passive: true });
+      tunnel.addEventListener('touchcancel', clear, { passive: true });
+    }
+
+    const rebuild = () => {
+      if (!build()) return;
+      if (!intro) draw();
+      kick();
+    };
+    document.addEventListener('themechange', () => { readTheme(); if (built) draw(); });
+    readTheme();
+    const start = () => {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([en]) => {
+          inView = en.isIntersecting;
+          if (inView && !built) rebuild();
+          else if (inView) kick();
+        }, { threshold: 0.25 }).observe(tunnel);
+      } else { inView = true; rebuild(); }
+      let rt = 0;
+      addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => { if (built) { intro = false; rebuild(); } }, 150);
+      }, { passive: true });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+    else start();
+  }
+
+  /* ==========================================================================
+     About: a 3D Raspberry Pi Pico you can turn like a real one
      ========================================================================== */
   const pico = $('[data-pico]');
   if (pico) {
@@ -932,162 +1023,225 @@ void main(){
     const scene = $('.pico-scene', pico);
     const board = $('.pico', pico);
     const shadow = $('.pico-shadow', pico);
+    const sideButtons = $$('[data-pico-side]', pico);
     const still = reduce();
     const D2R = Math.PI / 180;
     const LIGHT = (() => { const v = [-0.35, -0.8, 0.5]; const l = Math.hypot(...v); return v.map((c) => c / l); })();
-    const rotX = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c]; };
-    const rotZ = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]]; };
     const NORMALS = { front: [0, 0, 1], back: [0, 0, -1], n: [0, -1, 0], s: [0, 1, 0], w: [-1, 0, 0], e: [1, 0, 0] };
-    let pv = -1;
-    let tiltOff = 0, spinOff = 0, tTilt = 0, tSpin = 0;
-    let dSpin = 0, dFlip = 0, tdSpin = 0, tdFlip = 0;
-    let dragging = false, releasedAt = -1e9, sx = 0, sy = 0, bSpin = 0, bFlip = 0;
-    let mm = 9, raf = 0, inView = true;
 
-    // 0 when the board is just below the screen, 1 when it is near the top.
-    // The flip runs while its centre moves from 78% to 40% of the screen height, which every
-    // screen size reaches before the page runs out of scroll.
-    const progress = () => {
-      const r = view.getBoundingClientRect();
-      return clamp(1.1 - (r.top + r.height / 2) / innerHeight, 0, 1);
+    // Orientation is kept as a quaternion [x, y, z, w] on the same axes as CSS:
+    // x to the right, y down, z toward the viewer.
+    const qAxis = (x, y, z, deg) => {
+      const h = (deg * D2R) / 2, s = Math.sin(h), l = Math.hypot(x, y, z) || 1;
+      return [(x / l) * s, (y / l) * s, (z / l) * s, Math.cos(h)];
+    };
+    const qMul = (a, b) => [
+      a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+      a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+      a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+      a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+    ];
+    const qNorm = (v) => { const l = Math.hypot(v[0], v[1], v[2], v[3]) || 1; return v.map((c) => c / l); };
+    const qSlerp = (a, b, t) => {
+      let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+      let to = b;
+      if (d < 0) { d = -d; to = b.map((c) => -c); }
+      if (d > 0.9995) return qNorm(a.map((c, i) => c + (to[i] - c) * t));
+      const th = Math.acos(d), s = Math.sin(th);
+      const wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
+      return a.map((c, i) => c * wa + to[i] * wb);
+    };
+    const qMat = (v) => {
+      const [x, y, z, w] = v;
+      return [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+      ];
+    };
+    const turn = (m, v) => [
+      m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+      m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+      m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+    ];
+
+    // The two resting poses: chips up at a three-quarter angle, and flipped over to read the pin labels.
+    const FRONT = qMul(qAxis(1, 0, 0, 54), qAxis(0, 0, 1, -32));
+    const BACK = qMul(qMul(qAxis(1, 0, 0, 24), qAxis(0, 0, 1, -6)), qAxis(1, 0, 0, 180));
+
+    let q = still ? FRONT.slice() : qMul(qAxis(0, 1, 0, -150), FRONT);
+    let omega = [0, 0];          // leftover spin after a flick: axis (x, y) scaled by degrees per frame
+    let tween = null;            // { from, to, t0, dur }
+    let dragging = false, lastX = 0, lastY = 0, samples = [];
+    let raf = 0, last = 0, mm = 9, introduced = still;
+
+    const written = new Map();
+    const set = (el, name, val, step) => {
+      const prev = written.get(name);
+      if (prev !== undefined && Math.abs(prev - val) < step) return;
+      written.set(name, val);
+      el.style.setProperty(name, val.toFixed(3));
+    };
+    const classes = new Map();
+    const toggle = (name, on) => {
+      if (classes.get(name) === on) return;
+      classes.set(name, on);
+      board.classList.toggle(name, on);
     };
 
     const render = () => {
-      raf = 0;
-      const target = still ? 1 : progress();
-      pv = pv < 0 ? target : pv + (target - pv) * 0.16;
-      tiltOff += (tTilt - tiltOff) * 0.12;
-      spinOff += (tSpin - spinOff) * 0.12;
-      const holding = !dragging && performance.now() - releasedAt < 900;
-      if (!dragging && !holding) {
-        const k = still ? 1 : 0.1;
-        dSpin += (tdSpin - dSpin) * k;
-        dFlip += (tdFlip - dFlip) * k;
-      }
+      const m = qMat(q);
+      board.style.transform =
+        `matrix3d(${m[0][0]},${m[1][0]},${m[2][0]},0,${m[0][1]},${m[1][1]},${m[2][1]},0,${m[0][2]},${m[1][2]},${m[2][2]},0,0,0,0,1)`;
 
-      // Lying on the table showing the chips, then lifting and turning over to show the pin labels.
-      const f = smoothstep(0.32, 0.7, pv);
-      const tilt = 56 - 30 * f + tiltOff;
-      const spin = -36 + 32 * smoothstep(0, 1, pv) + spinOff + dSpin;
-      const flip = 180 * f + dFlip;
-      const lift = Math.abs(Math.sin(flip * D2R)) * 11.5 * mm;
-      scene.style.transform = `rotateX(${tilt.toFixed(2)}deg) rotateZ(${spin.toFixed(2)}deg)`;
-      board.style.transform = `translateZ(${lift.toFixed(1)}px) rotateX(${flip.toFixed(2)}deg)`;
-
-      // Where each face points, and how much light it catches from the upper left.
-      const tR = tilt * D2R, sR = spin * D2R, fR = flip * D2R;
+      // Light from the upper left, and skip drawing anything that faces away from you.
       const facing = {};
       const light = {};
       for (const k in NORMALS) {
-        const v = rotX(rotZ(rotX(NORMALS[k], fR), sR), tR);
+        const v = turn(m, NORMALS[k]);
         facing[k] = v[2];
         light[k] = Math.max(0, v[0] * LIGHT[0] + v[1] * LIGHT[1] + v[2] * LIGHT[2]);
       }
-      const front = light.front, back = light.back;
-      set(board, '--shade-front', 0.5 * (1 - front), 0.01);
-      set(board, '--shade-back', 0.5 * (1 - back), 0.01);
+      set(board, '--shade-front', 0.5 * (1 - light.front), 0.01);
+      set(board, '--shade-back', 0.5 * (1 - light.back), 0.01);
       for (const k of ['n', 's', 'w', 'e']) set(board, `--s-${k}`, 0.12 + 0.6 * (1 - light[k]), 0.01);
-      set(board, '--sx', -14 + ((spin + 60) / 100) * 66, 0.5);
-      set(board, '--sxb', 52 - ((spin + 60) / 100) * 66, 0.5);
-      set(board, '--so', 0.04 + 0.13 * front, 0.005);
-      set(board, '--sob', 0.04 + 0.13 * back, 0.005);
-
-      // Skip drawing whatever faces away from the camera.
+      set(board, '--sx', 18 - turn(m, NORMALS.front)[0] * 40, 0.5);
+      set(board, '--sxb', 18 - turn(m, NORMALS.back)[0] * 40, 0.5);
+      set(board, '--so', 0.04 + 0.13 * light.front, 0.005);
+      set(board, '--sob', 0.04 + 0.13 * light.back, 0.005);
       toggle('hide-front', facing.front < -0.08);
       toggle('hide-back', facing.back < -0.08);
       toggle('hide-parts', facing.front < -0.55);
       for (const k of ['n', 's', 'w', 'e']) toggle(`cull-${k}`, facing[k] < -0.03);
 
-      // The shadow stays on the table and follows the board's footprint.
-      const up = lift / (11.5 * mm || 1);
-      const lx = Math.cos(sR), ly = Math.sin(sR) * Math.cos(tR);
-      const len = Math.hypot(lx, ly);
-      const across = Math.abs(lx * Math.cos(sR) * Math.cos(tR) + ly * Math.sin(sR)) / (len || 1);
-      const wide = len * (1.08 + up * 0.14);
-      const deep = Math.max(0.16, Math.abs(Math.cos(fR))) * across * (1.12 + up * 0.5);
-      shadow.style.transform = `translate(${((1.6 + up * 2.6) * mm).toFixed(1)}px, ${((2.6 + up * 3.4) * mm).toFixed(1)}px) ` +
-        `rotate(${Math.atan2(ly, lx).toFixed(4)}rad) scale(${wide.toFixed(3)}, ${deep.toFixed(3)})`;
-      shadow.style.opacity = (0.9 - up * 0.5).toFixed(3);
-
-      const busy = dragging || holding
-        || Math.abs(target - pv) > 0.0004
-        || Math.abs(tTilt - tiltOff) > 0.02 || Math.abs(tSpin - spinOff) > 0.02
-        || Math.abs(tdSpin - dSpin) > 0.05 || Math.abs(tdFlip - dFlip) > 0.05;
-      if (busy && (inView || dragging)) raf = requestAnimationFrame(render);
+      // A soft shadow underneath, as wide as the board looks from here.
+      const across = Math.abs(m[0][0]) * 51 + Math.abs(m[0][1]) * 21;
+      shadow.style.transform = `translateY(${(17 * mm).toFixed(1)}px) scale(${(across / 51).toFixed(3)}, 0.3)`;
     };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(render); };
-    const written = new Map();
-    function set(el, name, val, step) {
-      const prev = written.get(name);
-      if (prev !== undefined && Math.abs(prev - val) < step) return;
-      written.set(name, val);
-      el.style.setProperty(name, val.toFixed(3));
-    }
-    const classes = new Map();
-    function toggle(name, on) {
-      if (classes.get(name) === on) return;
-      classes.set(name, on);
-      board.classList.toggle(name, on);
-    }
 
-    const measure = () => { mm = scene.offsetWidth / 51 || mm; };
-    measure();
-    render();
+    const tick = (now) => {
+      raf = 0;
+      const dt = last ? Math.min(3, (now - last) / 16.667) : 1;
+      last = now;
+      let moving = false;
+      if (tween) {
+        const p = clamp((now - tween.t0) / tween.dur, 0, 1);
+        q = qSlerp(tween.from, tween.to, 1 - Math.pow(1 - p, 3));
+        if (p < 1) moving = true; else tween = null;
+      } else if (!dragging) {
+        const speed = Math.hypot(omega[0], omega[1]);
+        if (speed > 0.03) {
+          q = qNorm(qMul(qAxis(omega[0], omega[1], 0, speed * dt), q));
+          const f = Math.pow(0.94, dt);
+          omega = [omega[0] * f, omega[1] * f];
+          moving = true;
+        } else {
+          omega = [0, 0];
+        }
+      }
+      render();
+      if (moving || dragging) raf = requestAnimationFrame(tick);
+      else last = 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) kick(); }, { rootMargin: '120px 0px' }).observe(view);
-    }
-    addEventListener('scroll', () => { if (inView) kick(); }, { passive: true });
-    addEventListener('resize', () => { measure(); kick(); }, { passive: true });
+    const markSide = (side) => sideButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.picoSide === side)));
+    const goTo = (target, dur) => {
+      omega = [0, 0];
+      if (still) { tween = null; q = target.slice(); render(); return; }
+      tween = { from: q.slice(), to: target, t0: performance.now(), dur };
+      kick();
+    };
+    sideButtons.forEach((b) => b.addEventListener('click', () => {
+      introduced = true;
+      goTo(b.dataset.picoSide === 'back' ? BACK : FRONT, 800);
+      markSide(b.dataset.picoSide);
+    }));
 
-    // Tilt a little toward the cursor.
-    if (finePointer && !still) {
-      view.addEventListener('pointermove', (e) => {
-        if (dragging) return;
-        const r = view.getBoundingClientRect();
-        tTilt = -((e.clientY - r.top) / r.height - 0.5) * 12;
-        tSpin = ((e.clientX - r.left) / r.width - 0.5) * 14;
-        kick();
-      });
-      view.addEventListener('pointerleave', () => { tTilt = 0; tSpin = 0; kick(); });
-    }
-
-    // Drag to spin (sideways) or turn over (up and down). It eases back after you let go.
+    // Dragging turns the board the way your hand moves, from whatever angle it is at.
+    const degPerPx = () => 200 / (view.clientWidth || 400);
     view.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true;
-      sx = e.clientX; sy = e.clientY; bSpin = dSpin; bFlip = dFlip;
+      introduced = true;
+      tween = null;
+      omega = [0, 0];
+      lastX = e.clientX;
+      lastY = e.clientY;
+      samples = [];
       try { view.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
       view.classList.add('is-dragging');
+      markSide(null);
       kick();
     });
     view.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      dSpin = tdSpin = bSpin + (e.clientX - sx) * 0.5;
-      dFlip = tdFlip = bFlip - (e.clientY - sy) * 0.6;
-      kick();
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      const ang = Math.hypot(dx, dy) * degPerPx();
+      if (!ang) return;
+      q = qNorm(qMul(qAxis(-dy, dx, 0, ang), q));
+      const now = performance.now();
+      samples.push({ t: now, x: -dy, y: dx, ang });
+      while (samples.length && now - samples[0].t > 100) samples.shift();
+      render();
     });
     const release = () => {
       if (!dragging) return;
       dragging = false;
       view.classList.remove('is-dragging');
-      releasedAt = performance.now();
-      tdSpin = 0; tdFlip = 0;
+      // A flick keeps it spinning at the speed your hand was moving, then it slows down.
+      const now = performance.now();
+      const recent = samples.filter((sm) => now - sm.t < 100);
+      if (!still && recent.length) {
+        const span = Math.max(16, now - recent[0].t);
+        let vx = 0, vy = 0;
+        for (const sm of recent) {
+          const l = Math.hypot(sm.x, sm.y) || 1;
+          vx += (sm.x / l) * sm.ang;
+          vy += (sm.y / l) * sm.ang;
+        }
+        vx = (vx / span) * 16.667;
+        vy = (vy / span) * 16.667;
+        const sp = Math.hypot(vx, vy);
+        const cap = 24;
+        omega = sp > cap ? [(vx / sp) * cap, (vy / sp) * cap] : [vx, vy];
+      }
+      samples = [];
       kick();
     };
     view.addEventListener('pointerup', release);
     view.addEventListener('pointercancel', release);
     view.addEventListener('lostpointercapture', release);
 
-    // Arrow keys turn it while it has focus.
+    // Arrow keys turn it the same way dragging does.
     view.addEventListener('keydown', (e) => {
-      const m = { ArrowLeft: [-25, 0], ArrowRight: [25, 0], ArrowUp: [0, 45], ArrowDown: [0, -45] }[e.key];
-      if (!m) return;
+      const dir = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[e.key];
+      if (!dir) return;
       e.preventDefault();
-      tdSpin += m[0];
-      tdFlip += m[1];
-      kick();
+      introduced = true;
+      markSide(null);
+      goTo(qNorm(qMul(qAxis(dir[0], dir[1], 0, 20), tween ? tween.to : q)), 260);
     });
-    view.addEventListener('blur', () => { tdSpin = 0; tdFlip = 0; kick(); });
+
+    const measure = () => { mm = scene.offsetWidth / 51 || mm; render(); };
+    measure();
+    addEventListener('resize', measure, { passive: true });
+
+    // The first time it comes into view, it swings round once so you can tell it moves.
+    if (!introduced && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        io.disconnect();
+        if (introduced) return;
+        introduced = true;
+        goTo(FRONT, 1500);
+      }, { threshold: 0.45 });
+      io.observe(view);
+    } else if (!introduced) {
+      q = FRONT.slice();
+      render();
+    }
   }
 })();

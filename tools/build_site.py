@@ -109,7 +109,6 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 def layout(*, title, description, body, current, is_home=False, progress=False):
     css_v, js_v = version('assets/site.css'), version('assets/site.js')
     home = '#top' if is_home else './'
-    projects_href = '#projects' if is_home else './#projects'
     about_href = '#about' if is_home else './#about'
 
     def cur(slug):
@@ -120,6 +119,7 @@ def layout(*, title, description, body, current, is_home=False, progress=False):
         f'<span class="menu-title">{E(p["code"])}</span><span class="menu-sub">{E(p["name"])}</span></a></li>'
         for i, p in enumerate(PROJECTS))
     footer_links = ''.join(f'<a href="{p["slug"]}.html">{E(p["code"])}</a>' for p in PROJECTS)
+    header_links = ''.join(f'<a href="{p["slug"]}.html"{cur(p["slug"])}>{E(p["code"])}</a>' for p in PROJECTS)
 
     return f'''<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -145,7 +145,7 @@ def layout(*, title, description, body, current, is_home=False, progress=False):
   <div class="wrap header-inner">
     <a class="wordmark" href="{home}">{NAME}</a>
     <nav class="header-nav" aria-label="Main">
-      <a href="{projects_href}">Projects</a>
+      {header_links}
       <a href="{about_href}">About</a>
     </nav>
     <div class="header-actions">
@@ -199,7 +199,7 @@ def layout(*, title, description, body, current, is_home=False, progress=False):
 def fig(src, alt, caption='', pos=None, reveal=True, delay=0):
     style = f'object-position:{pos}' if pos else ''
     cap = f'<figcaption>{E(caption)}</figcaption>' if caption else ''
-    rv = f' data-reveal style="--d:{delay:.2f}s"' if reveal else ''
+    rv = ''
     return (f'<figure class="m"{rv}><a class="zoom" href="{src}" data-zoom aria-label="View larger: {E(alt)}">'
             f'{img(src, alt, style=style)}</a>{cap}</figure>')
 
@@ -208,12 +208,12 @@ def video(src, poster, label, caption='', portrait=False):
     w, h = dims(poster)
     cap = f'<figcaption>{E(caption)}</figcaption>' if caption else ''
     cls = 'm portrait-video' if portrait else 'm'
-    return (f'<figure class="{cls}" data-reveal><video src="{src}" poster="{poster}" width="{w}" height="{h}" controls playsinline '
+    return (f'<figure class="{cls}"><video src="{src}" poster="{poster}" width="{w}" height="{h}" controls playsinline '
             f'preload="metadata" aria-label="{E(label)}"></video>{cap}</figure>')
 
 
 def sub(title):
-    return f'<div class="sub" data-reveal><h3>{E(title)}</h3></div>'
+    return f'<div class="sub"><h3>{E(title)}</h3></div>'
 
 
 PY_KW = set('False None True and as break class continue def elif else except finally for from global if '
@@ -253,25 +253,19 @@ def highlight(code):
 
 def code_block(src, filename):
     src = src.strip('\n')
-    n = src.count('\n') + 1
-    long_ = n > 34
-    more = (f'<button class="code-more" type="button" aria-expanded="false" data-lines="{n}">Show all {n} lines ↓</button>'
-            if long_ else '')
-    return (f'<div class="code{" is-long" if long_ else ""}" data-reveal>'
-            f'<div class="code-bar"><span><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span>{E(filename)}</span>'
+    return (f'<div class="code">'
+            f'<div class="code-bar"><span>{E(filename)}</span>'
             f'<button class="copy" type="button">Copy</button></div>'
-            f'<pre><code>{highlight(src)}</code></pre>{more}</div>')
+            f'<pre><code>{highlight(src)}</code></pre></div>')
 
 
 def callout(label, text):
-    return f'<p class="callout" data-reveal><b>{E(label)}</b>{E(text)}</p>'
+    return f'<p class="callout"><b>{E(label)}</b>{E(text)}</p>'
 
 
 def section_head(num_label, title, led=None):
-    dot = f'<span class="led {led}" aria-hidden="true"></span>' if led else ''
     num = f'<p class="s-num">{E(num_label)}</p>' if num_label else ''
-    return (f'<div class="s-head" data-reveal>{dot}{num}'
-            f'<h2 class="s-title"><span class="rise"><span>{E(title)}</span></span></h2></div>')
+    return f'<div class="s-head">{num}<h2 class="s-title">{E(title)}</h2></div>'
 
 
 def project_page(p, *, sections, meta, intro='', toc=(), cover=None, cover_caption=''):
@@ -284,9 +278,9 @@ def project_page(p, *, sections, meta, intro='', toc=(), cover=None, cover_capti
     if toc:
         items = ''.join(f'<li><a href="#{sid}"><span class="n">{i:02d}</span>{E(label)}</a></li>'
                         for i, (sid, label) in enumerate(toc, 1))
-        toc_html = (f'<nav class="toc" data-toc aria-label="On this page" data-reveal>'
+        toc_html = (f'<nav class="toc" data-toc aria-label="On this page">'
                     f'<p class="eyebrow">On this page</p><ol>{items}</ol></nav>')
-    intro_html = f'<p class="p-intro" data-reveal>{E(intro)}</p>' if intro else ''
+    intro_html = f'<p class="p-intro">{E(intro)}</p>' if intro else ''
     cover_html = ''
     if isinstance(cover, list):
         cap = f'<figcaption class="wrap">{E(cover_caption)}</figcaption>' if cover_caption else ''
@@ -306,11 +300,10 @@ def project_page(p, *, sections, meta, intro='', toc=(), cover=None, cover_capti
 
     body = f'''<article class="project">
   <header class="wrap p-hero">
-    <a class="back fade-load" style="--d:.1s" href="./#projects">{ARROW_LEFT}All projects</a>
-    <p class="p-kicker eyebrow fade-load" style="--d:.2s"><span class="led {p["led"]}" aria-hidden="true"></span>Project {p["num"]} / {len(PROJECTS):02d}</p>
-    <h1 class="display p-title"><span class="line"><span>{E(p["code"])}</span></span></h1>
-    <p class="p-name fade-load" style="--d:.3s">{E(p["name"])}</p>
-    <dl class="p-meta fade-load" style="--d:.45s">{meta_html}</dl>
+    <a class="back" href="./#projects">{ARROW_LEFT}All projects</a>
+    <h1 class="display p-title">{E(p["code"])}</h1>
+    <p class="p-name">{E(p["name"])}</p>
+    <dl class="p-meta">{meta_html}</dl>
   </header>
   {cover_html}
   <div class="wrap p-body{"" if toc else " no-toc"}">
@@ -499,10 +492,10 @@ def pico_model():
         _bx('chip rp', 22.0, 7.0, 7.0, 7.0, .9, '<span>RP2040</span>'),
         _bx('metal xtal', 31.4, 12.4, 3.2, 2.5, .8),
     ])
-    label = ('3D model of a Raspberry Pi Pico. Scroll to flip it over and see the pin labels on the back; '
-             'the pins I used in Pico-2 are lit: GP14, GP15, GP16, GP17, GP26, GP27, 3V3(OUT), GND and VBUS. '
-             'Drag it, or use the arrow keys, to turn it.')
-    return f'''<figure class="pico-stage" data-pico data-reveal>
+    label = ('3D model of a Raspberry Pi Pico. Drag it, or use the arrow keys, to turn it. '
+             'The Back button shows the pin labels; the pins I used in Pico-2 are lit: '
+             'GP14, GP15, GP16, GP17, GP26, GP27, 3V3(OUT), GND and VBUS.')
+    return f'''<figure class="pico-stage" data-pico>
       <div class="pico-view" role="img" tabindex="0" aria-label="{E(label)}">
         <div class="pico-shadow"></div>
         <div class="pico-scene">
@@ -513,7 +506,14 @@ def pico_model():
           </div>
         </div>
       </div>
-      <figcaption class="pico-cap"><span>Drag to spin</span><span><i class="pin-dot" aria-hidden="true"></i>Pins used in Pico-2</span></figcaption>
+      <figcaption class="pico-controls">
+        <span class="pico-buttons" role="group" aria-label="Turn the board">
+          <button type="button" data-pico-side="front" aria-pressed="true">Front</button>
+          <button type="button" data-pico-side="back" aria-pressed="false">Back</button>
+        </span>
+        <span class="pico-hint">Drag to turn it</span>
+        <span class="pico-legend"><i class="pin-dot" aria-hidden="true"></i>Pins used in Pico-2</span>
+      </figcaption>
     </figure>'''
 
 
@@ -522,18 +522,15 @@ def pico_model():
 def build_home():
     rows = []
     for i, p in enumerate(PROJECTS):
-        tags = ''.join(f'<span class="tag">{E(t)}</span>' for t in p['tags'])
-        rows.append(f'''      <li data-reveal style="--d:{i * .08:.2f}s"><a class="row" href="{p["slug"]}.html">
+        rows.append(f'''      <li><a class="row" href="{p["slug"]}.html">
         <span class="wrap row-inner">
           <span class="row-num">{p["num"]}</span>
           <span class="row-main"><span class="row-title">{E(p["code"])}</span><span class="row-sub">{E(p["name"])}</span></span>
-          <span class="row-tags">{tags}</span>
           <span class="row-date">{E(p["date"])}</span>
           <span class="row-arrow">{ARROW_RIGHT}</span>
           {img(p["thumb"], "", cls="row-thumb")}
         </span>
       </a></li>''')
-    previews = ''.join(img(p['thumb'], p['thumb_alt'], loading='lazy') for p in PROJECTS)
 
     body = f'''<section class="hero" aria-label="Intro">
   <canvas class="liquid" data-liquid data-src="images/hero-breadboard.jpg" aria-hidden="true"></canvas>
@@ -548,6 +545,15 @@ def build_home():
   </div>
 </section>
 
+<section class="projects" id="projects" aria-labelledby="projects-title">
+  <div class="wrap section-head">
+    <h2 class="display section-title" id="projects-title">Projects</h2>
+  </div>
+  <ol class="project-list" data-project-list>
+{chr(10).join(rows)}
+  </ol>
+</section>
+
 <section class="expand" data-expand aria-label="Built by hand">
   <div class="expand-sticky">
     <div class="expand-media">{img(EXPAND_PHOTO, "Box of orange ping-pong balls with its lid opened by a servo, next to the breadboard circuit", loading="lazy")}</div>
@@ -556,23 +562,12 @@ def build_home():
   </div>
 </section>
 
-<section class="projects" id="projects" aria-labelledby="projects-title">
-  <div class="wrap section-head" data-reveal>
-    <h2 class="display section-title" id="projects-title"><span class="rise"><span>Projects</span></span></h2>
-    <span class="count">({len(PROJECTS):02d})</span>
-  </div>
-  <ol class="project-list" data-project-list>
-{chr(10).join(rows)}
-  </ol>
-  <div class="preview" aria-hidden="true"><div class="preview-inner">{previews}</div></div>
-</section>
-
 <section class="about" id="about" aria-labelledby="about-title">
   <div class="wrap about-grid">
     <div class="about-copy">
-      <h2 class="display section-title" id="about-title" data-reveal><span class="rise"><span>About</span></span></h2>
-      <p class="about-lede" data-reveal>My name is Ethan, and on this website you'll find my projects for Cornerstone of Engineering 1.</p>
-      <p data-reveal>Each one is built around a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>
+      <h2 class="display section-title" id="about-title">About</h2>
+      <p class="about-lede">My name is Ethan, and on this website you'll find my projects for Cornerstone of Engineering 1.</p>
+      <p>Each one is built around a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>
     </div>
     {pico_model()}
   </div>
@@ -613,7 +608,7 @@ def build_pico01():
         ('yellow', 'Challenge 3:', 'Reverse the dimmer so the LED gets brighter as the room gets brighter'),
         ('rgb', 'Challenge 4:', 'Cycle an RGB LED through the rainbow, then make it respond to an LDR by smoothly shifting color and ending on red in the dark'),
     ]
-    goals_html = ''.join(f'<li><span class="led {c}" aria-hidden="true"></span><span><b>{E(a)}</b> {E(b)}</span></li>'
+    goals_html = ''.join(f'<li><b>{E(a)}</b> {E(b)}</li>'
                          for c, a, b in goals)
 
     parts = []
@@ -621,14 +616,14 @@ def build_pico01():
         {section_head("", "What is this project?").replace('class="s-title"', 'class="s-title" id="h-overview"')}
         <div class="split media-right">
           {fig(I + "overview.jpg", "My workstation with the laptop, Pico kit, breadboard and Task 2 worksheet")}
-          <div class="s-text" data-reveal><p>For Pico-0-1, I set up a Raspberry Pi Pico with MicroPython and built four breadboard circuits, each controlled by my own mapping in Thonny. I started with two LEDs blinking like a police siren flasher, then added a light sensor (LDR) to make an LED flash in the dark, used PWM to make an LED’s brightness follow the room’s brightness, and finished with an RGB LED that fades through the rainbow, plus a bonus version that translates light level into color on the visible rainbow spectrum.</p></div>
+          <div class="s-text"><p>For Pico-0-1, I set up a Raspberry Pi Pico with MicroPython and built four breadboard circuits, each controlled by my own mapping in Thonny. I started with two LEDs blinking like a police siren flasher, then added a light sensor (LDR) to make an LED flash in the dark, used PWM to make an LED’s brightness follow the room’s brightness, and finished with an RGB LED that fades through the rainbow, plus a bonus version that translates light level into color on the visible rainbow spectrum.</p></div>
         </div>
       </section>''')
     parts.append(f'''      <section class="p-section" id="goals" aria-labelledby="h-goals">
         {section_head("", "Goals").replace('class="s-title"', 'class="s-title" id="h-goals"')}
         <div class="split media-right">
           {fig(I + "goals.jpg", "RGB LED and light sensor wired together on the breadboard")}
-          <ul class="goals" data-reveal>{goals_html}</ul>
+          <ul class="goals">{goals_html}</ul>
         </div>
       </section>''')
     for c in challenges:
@@ -636,7 +631,7 @@ def build_pico01():
         {section_head(f"Challenge {c['n']}", c["title"], c["led"]).replace('class="s-title"', f'class="s-title" id="h-{c["id"]}"')}
         <div class="split">
           {fig(I + c["img"] + ".jpg", c["alt"])}
-          <div class="s-text" data-reveal>
+          <div class="s-text">
             <h3>How it’s made</h3><p>{E(c["made"])}</p>
             <h3>How it works</h3><p>{E(c["works"])}</p>
           </div>
@@ -647,7 +642,7 @@ def build_pico01():
         {section_head("Bonus", "Light-controlled color", "rgb").replace('class="s-title"', 'class="s-title" id="h-bonus"')}
         <div class="split center">
           {video("videos/pico-01-bonus.mp4", I + "bonus-poster.jpg", "Video: covering the LDR changes the RGB LED’s color", "Covering the LDR changes the RGB LED’s color.", portrait=True)}
-          <div class="s-text" data-reveal><p>With an LDR added, the RGB LED shows the room’s light level as a color instead of a brightness, shifting smoothly across the visible spectrum and landing on red at the darkest calibrated reading.</p></div>
+          <div class="s-text"><p>With an LDR added, the RGB LED shows the room’s light level as a color instead of a brightness, shifting smoothly across the visible spectrum and landing on red at the darkest calibrated reading.</p></div>
         </div>
       </section>''')
     gallery = [
@@ -669,8 +664,6 @@ def build_pico01():
         sections='\n'.join(parts),
         meta=[('Date', 'October 2026'), ('Built with', 'Raspberry Pi Pico, MicroPython'),
               ('Parts', 'LEDs, RGB LED, LDR, resistors')],
-        cover=[(I + 'siren.jpg', 'Police siren circuit'), (I + 'blinker.jpg', 'LDR blinker circuit'),
-               (I + 'dimmer.jpg', 'Reversed dimmer circuit'), (I + 'rainbow.jpg', 'RGB rainbow circuit')],
     )
     return layout(title=f'{p["code"]}: {p["name"]} · {NAME}', description='Setting up a Raspberry Pi Pico and building four LED circuits.',
                   body=body, current=p['slug'], progress=True)
@@ -705,7 +698,7 @@ def build_pico2():
         t = T[sid]
         x = [f'      <section class="p-section{" first" if i == 0 else ""}" id="{sid}" aria-labelledby="h-{sid}">',
              '        ' + section_head(num, title, led).replace('class="s-title"', f'class="s-title" id="h-{sid}"'),
-             '        <div class="s-text" data-reveal>' + ''.join(f'<p>{E(q)}</p>' for q in t['explain']) + '</div>']
+             '        <div class="s-text">' + ''.join(f'<p>{E(q)}</p>' for q in t['explain']) + '</div>']
         if t.get('wiring'):
             x.append('        ' + callout('Wiring', t['wiring']))
         if sid == 'step1':
@@ -728,12 +721,12 @@ def build_pico2():
                 cells = ''
                 for v in (l, r):
                     pct = int(v) / 65535
-                    cells += (f'<td><div class="reading"><span class="v" data-count="{int(v)}">{int(v)}</span>'
+                    cells += (f'<td><div class="reading"><span class="v">{int(v)}</span>'
                               f'<span class="bar"><i style="--p:{pct:.3f}"></i></span></div></td>')
                 rows += f'<tr><th scope="row">{E(label)}</th>{cells}</tr>'
             x.append(sub('3a: Sensor readings'))
-            x.append('<p class="s-text" data-reveal style="color:var(--fg-2);max-width:64ch">These are the numbers the Pico printed for each sensor. They go from 0 to 65535, and a bigger number means more light.</p>')
-            x.append(f'<div class="table-wrap" data-reveal style="margin-top:18px"><table class="readings"><thead><tr><th scope="col">Situation</th>'
+            x.append('<p class="s-text" style="color:var(--fg-2);max-width:64ch">These are the numbers the Pico printed for each sensor. They go from 0 to 65535, and a bigger number means more light.</p>')
+            x.append(f'<div class="table-wrap" style="margin-top:18px"><table class="readings"><thead><tr><th scope="col">Situation</th>'
                      f'<th scope="col">Left LDR (GP26)</th><th scope="col">Right LDR (GP27)</th></tr></thead><tbody>{rows}</tbody></table></div>')
             x.append(sub('Code'))
             x.append(code_block(t['code_a'], 'read_ldrs.py · 3a'))
@@ -751,7 +744,6 @@ def build_pico2():
         sections='\n'.join(parts),
         meta=[('Date', 'November 2026'), ('Built with', 'Raspberry Pi Pico, MicroPython'),
               ('Parts', 'Tilt switch, 2 LDRs, servo, obstacle sensor, potentiometer')],
-        cover=('images/pico-2/hw-open.jpg', 'Box of ping-pong balls with the lid opened by the servo', 'object-position:50% 45%'),
     )
     return layout(title=f'{p["code"]}: {p["name"]} · {NAME}',
                   description='A tilt switch LED, a servo that follows light, and a box lid that opens when a hand comes near.',
@@ -762,10 +754,10 @@ def build_pico2():
 
 def build_pico3():
     p = PROJECTS[2]
-    section = '''      <div class="embed" data-reveal>
+    section = '''      <div class="embed">
         <iframe src="https://www.youtube-nocookie.com/embed/i5qnnIA4JPU?rel=0" title="Pico-3: distance and speed meter" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
-      <div class="embed-links" data-reveal><a href="https://youtu.be/i5qnnIA4JPU">Watch on YouTube ↗</a></div>'''
+      <div class="embed-links"><a href="https://youtu.be/i5qnnIA4JPU">Watch on YouTube ↗</a></div>'''
     body = project_page(
         p,
         intro='An ultrasonic sensor measures how far away my hand is. The LCD screen shows the distance in cm, how fast my hand is moving in cm/s, and a bar graph.',
