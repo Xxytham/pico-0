@@ -269,7 +269,8 @@ def section_head(num_label, title, led=None):
 
 
 def project_page(p, *, sections, meta, intro='', toc=(), cover=None, cover_caption=''):
-    idx = PROJECTS.index(p)
+    # A page that isn't listed yet (a draft) points back to the last listed project.
+    idx = PROJECTS.index(p) if p in PROJECTS else len(PROJECTS)
     prev_p = PROJECTS[idx - 1] if idx > 0 else None
     next_p = PROJECTS[idx + 1] if idx < len(PROJECTS) - 1 else None
 
@@ -770,6 +771,63 @@ def build_pico3():
                   body=body, current=p['slug'], progress=True)
 
 
+# ---------------------------------------------------------------- Final project (draft, not listed yet)
+
+FINAL = dict(slug='final', num='04', code='Final Project', name='Group project',
+             date='Dec 2026', tags=[], led='',
+             thumb='images/final/overview.jpg', thumb_alt='The finished laser-cut enclosure with the electronics inside')
+
+
+def todo(text):
+    """A clearly marked spot for content that hasn't been sent yet."""
+    return f'<div class="todo"><b>Still needed</b>{E(text)}</div>'
+
+
+def build_final():
+    p = FINAL
+    F = 'images/final/'
+    showcase = [
+        ('overview.jpg', 'The finished enclosure on a table, with the breadboard and battery pack underneath', 'The finished enclosure with the electronics installed.'),
+        ('front-lit.jpg', 'Front view with the LED strip lit along the top edge', 'The LED strip along the top, lit.'),
+        ('inside-leds.jpg', 'Looking into the enclosure at the LED strip and the ultrasonic sensor', 'Inside: the LED strip on the ceiling and the ultrasonic sensor on the side wall.'),
+        ('below-leds.jpg', 'Low angle view of the lit LED strip inside the enclosure', 'The LED strip from below.'),
+        ('inside-sensor.jpg', 'The ultrasonic sensor mounted on the inside wall', 'The ultrasonic sensor mounted on the inside wall.'),
+        ('floor-ldrs.jpg', 'Three light sensors set into the enclosure floor', 'Three light sensors (LDRs) set into the floor.'),
+        ('side.jpg', 'Side view showing the wiring under the floor and the battery pack', 'The wiring under the floor, powered by a battery pack.'),
+        ('side-2.jpg', 'Side view of the enclosure with the lid edge and finger joints', 'The laser-cut finger joints that hold the panels together.'),
+    ]
+    gal = ''.join(fig(F + f, a, c) for f, a, c in showcase)
+    sections = f'''      <section class="p-section first" id="checkpoint-0" aria-labelledby="h-c0">
+        <div class="s-head"><p class="s-num">Checkpoint 0</p><h2 class="s-title" id="h-c0">Team and project</h2></div>
+        {todo("Teammates' names, the project name, and the problem it solves.")}
+      </section>
+      <section class="p-section" id="checkpoint-1" aria-labelledby="h-c1">
+        <div class="s-head"><p class="s-num">Checkpoint 1</p><h2 class="s-title" id="h-c1">Project plan</h2></div>
+        {todo("The project plan, a photo of the hand-drawn flowchart, and a photo of the rough enclosure sketch.")}
+      </section>
+      <section class="p-section" id="checkpoint-2" aria-labelledby="h-c2">
+        <div class="s-head"><p class="s-num">Checkpoint 2</p><h2 class="s-title" id="h-c2">Electronics and code</h2></div>
+        {todo("Wiring photos (whole circuit and close-ups), testing photos, the code as text, and which component you owned.")}
+      </section>
+      <section class="p-section" id="showcase" aria-labelledby="h-fs">
+        <div class="s-head"><p class="s-num">Final showcase</p><h2 class="s-title" id="h-fs">Finished project</h2></div>
+        {todo("The AutoCAD enclosure design (a screenshot or PDF), and 2 to 3 sentences on what the project does.")}
+        {sub("It works")}
+        <div class="grid one narrow">{video("videos/final-demo.mp4", F + "demo-poster.jpg", "Video: a hand placed inside the enclosure while it lights up", "The finished project working.")}</div>
+        {sub("The laser-cut enclosure with the electronics installed")}
+        <div class="grid two">{gal}</div>
+      </section>'''
+    body = project_page(
+        p,
+        sections=sections,
+        toc=[('checkpoint-0', 'Team and project'), ('checkpoint-1', 'Project plan'),
+             ('checkpoint-2', 'Electronics and code'), ('showcase', 'Finished project')],
+        meta=[('Date', 'December 2026'), ('Built with', 'Raspberry Pi Pico, MicroPython, laser-cut cardboard')],
+    )
+    return layout(title=f'Final Project · {NAME}', description='My Cornerstone of Engineering 1 group project, checkpoint by checkpoint.',
+                  body=body, current=p['slug'], progress=True)
+
+
 def redirect(to, label):
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -793,6 +851,7 @@ def main():
         'pico-0.html': build_pico01(),
         'pico-2.html': build_pico2(),
         'pico-3.html': build_pico3(),
+        'final.html': build_final(),
         'pico-1.html': redirect('pico-0.html', 'Pico-0-1'),
         'video.html': redirect('pico-3.html', 'Pico-3'),
     }

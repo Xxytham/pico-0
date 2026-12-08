@@ -660,6 +660,11 @@ html.menu-open .menu-list a { transform: none; transition: transform .5s var(--e
 .goals li { color: var(--fg-2); }
 .goals b { color: var(--fg); font-weight: 600; }
 
+.todo {
+  margin: 18px 0; padding: 18px 22px; max-width: 74ch;
+  border: 2px dashed var(--line-2); color: var(--muted); font-size: 16px;
+}
+.todo b { display: block; margin-bottom: 4px; color: var(--fg); font-weight: 600; }
 .callout {
   margin-top: 26px; padding: 18px 22px; max-width: 74ch;
   background: var(--bg-2); border-left: 2px solid var(--line-2);
@@ -703,7 +708,7 @@ html.menu-open .menu-list a { transform: none; transition: transform .5s var(--e
 .zoom:hover img, .zoom:focus-visible img { transform: scale(1.045); }
 .zoom:hover::after, .zoom:focus-visible::after { opacity: 1; transform: none; }
 .m figcaption { margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.m video { width: 100%; background: #000; max-height: 78vh; }
+.m video { width: 100%; height: auto; background: #000; max-height: 78vh; }
 .m.portrait-video { max-width: 420px; }
 
 /* Clip-path reveals: photos open like a shutter, titles rise out of a mask */
