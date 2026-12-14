@@ -30,6 +30,9 @@ PROJECTS = [
     dict(slug='pico-3', num='03', code='Pico-3', name='Distance and Speed Meter',
          date='Nov 2026', tags=['Ultrasonic sensor', 'LCD'], led='yellow',
          thumb='images/pico-3/cover.jpg', thumb_alt='Breadboard circuit with an LCD screen and an ultrasonic sensor'),
+    dict(slug='final', num='04', code='Final Project', name='Light Theremin',
+         date='Dec 2026', tags=['LDRs', 'Passive buzzers', 'Ultrasonic sensor', 'LED strip'], led='',
+         thumb='images/final/overview.jpg', thumb_alt='The finished laser-cut enclosure with the electronics inside'),
 ]
 
 
@@ -269,7 +272,6 @@ def section_head(num_label, title, led=None):
 
 
 def project_page(p, *, sections, meta, intro='', toc=(), cover=None, cover_caption=''):
-    # A page that isn't listed yet (a draft) points back to the last listed project.
     idx = PROJECTS.index(p) if p in PROJECTS else len(PROJECTS)
     prev_p = PROJECTS[idx - 1] if idx > 0 else None
     next_p = PROJECTS[idx + 1] if idx < len(PROJECTS) - 1 else None
@@ -771,11 +773,10 @@ def build_pico3():
                   body=body, current=p['slug'], progress=True)
 
 
-# ---------------------------------------------------------------- Final project (draft, not listed yet)
+# ---------------------------------------------------------------- Final project
 
-FINAL = dict(slug='final', num='04', code='Final Project', name='Group project',
-             date='Dec 2026', tags=[], led='',
-             thumb='images/final/overview.jpg', thumb_alt='The finished laser-cut enclosure with the electronics inside')
+FINAL = PROJECTS[3]
+FINAL_CODE = (DATA / 'light_theremin.py').read_text()
 
 
 def todo(text):
@@ -783,9 +784,79 @@ def todo(text):
     return f'<div class="todo"><b>Still needed</b>{E(text)}</div>'
 
 
+def table(head, rows, cls='log', row_head=True):
+    """A plain text table. The first cell of each row is a row header unless row_head is False."""
+    th = ''.join(f'<th scope="col">{E(h)}</th>' for h in head) if head else ''
+    body = ''
+    for r in rows:
+        cells = ''.join((f'<th scope="row">{E(c)}</th>' if (i == 0 and row_head) else f'<td>{E(c)}</td>')
+                        for i, c in enumerate(r))
+        body += f'<tr>{cells}</tr>'
+    thead = f'<thead><tr>{th}</tr></thead>' if head else ''
+    return f'<div class="table-wrap"><table class="{cls}">{thead}<tbody>{body}</tbody></table></div>'
+
+
+def text(*paras):
+    return '<div class="s-text">' + ''.join(f'<p>{E(q)}</p>' for q in paras) + '</div>'
+
+
 def build_final():
     p = FINAL
     F = 'images/final/'
+
+    team = table(None, [
+        ('Project', 'Light Theremin'),
+        ('Group name', 'Musical Maniacs'),
+        ('Team', 'Ethan Rapoport, Jim Kuang, Kyle Li'),
+    ], cls='log facts')
+    need = table(None, [
+        ('Purpose', 'Play a recognizable song, produce consistent sounds, sound good, emit light, be relatively simple to learn'),
+        ('Target user', 'New players and experienced musicians or curious observers'),
+        ('Functionality', 'Make sounds based on the position of a hand as measured by an ultrasonic sensor and LDRs as well as emit light'),
+        ('Features', 'Transposition'),
+    ], cls='log facts')
+
+    parts_tbl = table(('Component', 'Quantity', 'Purpose'), [
+        ('LDR', '3', 'Detects light level'),
+        ('LED strip', '1', 'Provides light for the LDRs'),
+        ('Passive buzzer', '3', 'Produces sound'),
+        ('Ultrasonic sensor', '1', 'Measures how far away the hand is (sets the volume)'),
+    ])
+
+    weeks = table(('Week', 'Ethan Rapoport', 'Jim Kuang', 'Kyle Li'), [
+        ('Week 1 (11/16 to 11/22)',
+         'Worked on the buzzer layout and suggested a second breadboard to spread out the parts. Mocked up an enclosure. (3 h)',
+         'Set up the design notebook and finished Steps 1 to 3. Drew a sketch and a code flowchart for a possible design. (4 h)',
+         'Prototyped the circuit using parts from earlier assignments. (2.5 h)'),
+        ('Week 2 (11/23 to 11/29)',
+         'Kept working on the enclosure design: added cutouts for the LDRs, the ultrasonic sensor and the wiring, and finished the measurements. Measured the kerf and the material thickness. (2 h)',
+         'Started writing the code. (2 h)',
+         'Finished the circuit on a breadboard and started the AutoCAD file. (2 h)'),
+        ('Week 3 (11/30 to 12/6)',
+         'Helped test at every step. Finished the enclosure model and fixed its scale. Fixed the buzzers not playing and voltage errors in the earlier wiring. (3 h)',
+         'Made sure the code worked with the full circuit. Updated the notebook up to Step 5c. Made a new flowchart for the updated code. (3 h)',
+         'Finished the AutoCAD drawing and rebuilt the circuit on the breadboard to make it neater. (4 h)'),
+        ('Week 4 (12/7 to 12/8)',
+         'Finished and exported the laser-cut files. Worked with Jim and Kyle to get the laser cutting checked off, and worked around a plywood shortage. Put the enclosure together with Kyle, then worked into the night troubleshooting and finishing the project. (4 h)',
+         'Laser-cut the enclosure. Updated the design notebook. (4 h)',
+         'Helped Jim laser-cut the cardboard enclosure, put the enclosure together and installed the electronics. (4 h)'),
+    ], cls='log weeks')
+
+    owners = table(('Team member', 'Component owned'), [
+        ('Ethan (me)', 'Passive buzzer, breadboard, S8050 transistor'),
+        ('Jim', 'Passive buzzer, S8050 transistor'),
+        ('Kyle', 'Pico kit, breadboard'),
+    ])
+
+    tests = table(('Date', 'What was tested', 'Condition', 'Expected result', 'Actual result', 'Fix or next step'), [
+        ('12/3/2026', 'LDRs detect light level', 'Well-lit room', 'LDR readings change when covered', 'LDR readings change', 'Link each LDR to a buzzer'),
+        ('12/3/2026', 'Buzzers make noise', 'Well-lit room', 'Buzzers make noise at a steady volume, with the pitch changing with their LDR reading',
+         'Buzzers make sound and change pitch when their LDR is covered', 'Test if the ultrasonic sensor can control volume'),
+        ('12/3/2026', 'Ultrasonic sensor measures distance', 'Hand about 1 ft away', 'Sensor measures the distance to the hand', 'No echo', 'Check the code and the sensor wiring'),
+        ('12/3/2026', 'Everything together: ultrasonic sensor, LDRs, buzzers, LED strip', 'LED held above, hand placed some distance from the ultrasonic sensor',
+         'LED strip turns on, LDRs measure light, ultrasonic sensor measures distance, buzzers change with light and distance', 'Same as expected', 'Finish the housing'),
+    ], cls='log tests')
+
     showcase = [
         ('overview.jpg', 'The finished enclosure on a table, with the breadboard and battery pack underneath', 'The finished enclosure with the electronics installed.'),
         ('front-lit.jpg', 'Front view with the LED strip lit along the top edge', 'The LED strip along the top, lit.'),
@@ -797,34 +868,66 @@ def build_final():
         ('side-2.jpg', 'Side view of the enclosure with the lid edge and finger joints', 'The laser-cut finger joints that hold the panels together.'),
     ]
     gal = ''.join(fig(F + f, a, c) for f, a, c in showcase)
-    sections = f'''      <section class="p-section first" id="checkpoint-0" aria-labelledby="h-c0">
-        <div class="s-head"><p class="s-num">Checkpoint 0</p><h2 class="s-title" id="h-c0">Team and project</h2></div>
-        {todo("Teammates' names, the project name, and the problem it solves.")}
+
+    def head(sid, hid, num, title, first=False):
+        return (f'      <section class="p-section{" first" if first else ""}" id="{sid}" aria-labelledby="{hid}">\n'
+                f'        <div class="s-head"><p class="s-num">{E(num)}</p><h2 class="s-title" id="{hid}">{E(title)}</h2></div>')
+
+    sections = f"""{head('checkpoint-0', 'h-c0', 'Checkpoint 0', 'Team and project', first=True)}
+        {team}
+        {sub("The problem")}
+        {text("There is a lack of unique instruments. While there are plenty of wind and string instruments, there are fewer that use light or electricity. The theremin uses electricity, but a component using light could also be used.")}
+        {sub("What it needs to do")}
+        {need}
       </section>
-      <section class="p-section" id="checkpoint-1" aria-labelledby="h-c1">
-        <div class="s-head"><p class="s-num">Checkpoint 1</p><h2 class="s-title" id="h-c1">Project plan</h2></div>
-        {todo("The project plan, a photo of the hand-drawn flowchart, and a photo of the rough enclosure sketch.")}
+{head('checkpoint-1', 'h-c1', 'Checkpoint 1', 'Project plan')}
+        {text("Each of us came up with a design idea. We chose one with 3 LDRs, 3 passive buzzers and an ultrasonic sensor inside an open box. Having three LDRs plus the ultrasonic sensor gives a wide range of control over the buzzers.",
+              "The LED strip shines down on the LDRs. Each buzzer is matched to one LDR. When an LDR sees less light, because a hand is over it, its buzzer plays.")}
+        {sub("Parts")}
+        {parts_tbl}
+        {sub("Rough enclosure sketch")}
+        <div class="grid two fit">
+          {fig(F + "sketch-final.jpg", "Hand-drawn sketch of the final design: side, top and isometric views showing the LED strip, ultrasonic sensor, LDRs, passive buzzers and Pico", "The design we picked: side, top and isometric views. It shows where the LED strip, ultrasonic sensor, LDRs, buzzers and Pico go.")}
+          {fig(F + "sketch-jim.jpg", "Hand-drawn sketch of an earlier design idea: front, top and isometric views of a wooden enclosure with an LED strip, LDRs and passive buzzers", "Jim's design idea from Step 3: front, top and isometric views.")}
+        </div>
+        {sub("Flowchart")}
+        <div class="grid one narrow fit">{fig(F + "flowchart.png", "Flowchart: start, turn on the LED strip, read and average the LDRs, find the max distance with the ultrasonic sensor, then loop: read the LDRs, set each buzzer's pitch, set the volume from the distance, and play each buzzer whose LDR sees less light than average", "The flowchart for the code.")}</div>
+        {sub("Weekly log")}
+        {weeks}
       </section>
-      <section class="p-section" id="checkpoint-2" aria-labelledby="h-c2">
-        <div class="s-head"><p class="s-num">Checkpoint 2</p><h2 class="s-title" id="h-c2">Electronics and code</h2></div>
-        {todo("Wiring photos (whole circuit and close-ups), testing photos, the code as text, and which component you owned.")}
+{head('checkpoint-2', 'h-c2', 'Checkpoint 2', 'Electronics and code')}
+        {sub("My component")}
+        {text("I owned a passive buzzer, the breadboard and an S8050 transistor. Jim also owned a passive buzzer and transistor, and Kyle owned the Pico kit and a breadboard. In week 3 I fixed the buzzers not playing and voltage errors in our earlier wiring.")}
+        {owners}
+        {sub("Wiring")}
+        {callout("Pins (from the code)", "LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP15. Buzzers: GP1 (left), GP2 (middle), GP3 (right). Each buzzer is switched by an S8050 transistor.")}
+        <div class="grid one fit">{fig(F + "wiring.png", "Wiring diagram: three LDRs with resistors, an 8-LED strip, three passive buzzers each with a transistor and resistor, and the ultrasonic sensor, all wired to the Pico", "The wiring diagram: the LDRs, LED strip, buzzers with their transistors, and the ultrasonic sensor.")}</div>
+        <div class="grid one narrow">{fig(F + "assembly.jpg", "The cardboard enclosure with the breadboard, Pico and battery pack under its floor", "The breadboard, Pico and battery pack sit under the enclosure floor.")}</div>
+        {sub("Testing log")}
+        {tests}
+        {sub("Code")}
+        {code_block(FINAL_CODE, "light_theremin.py")}
       </section>
-      <section class="p-section" id="showcase" aria-labelledby="h-fs">
-        <div class="s-head"><p class="s-num">Final showcase</p><h2 class="s-title" id="h-fs">Finished project</h2></div>
-        {todo("The AutoCAD enclosure design (a screenshot or PDF), and 2 to 3 sentences on what the project does.")}
+{head('showcase', 'h-fs', 'Final showcase', 'Finished project')}
+        {text("When it turns on, the LED strip lights up white and each LDR records how bright it is. Put your hand over an LDR and, once its reading drops far enough below that starting level, its buzzer plays. The pitch follows how much light that LDR still gets (20 to 2000 Hz), and the ultrasonic sensor sets the volume from how far away your hand is.")}
+        {sub("Enclosure CAD design")}
+        <div class="grid one fit">{fig(F + "cad.png", "CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes", "The enclosure panels with finger joints, drawn 12/04/2026. The laser-cut file is UltraBox.svg, submitted 12/7/2026.")}</div>
         {sub("It works")}
         <div class="grid one narrow">{video("videos/final-demo.mp4", F + "demo-poster.jpg", "Video: a hand placed inside the enclosure while it lights up", "The finished project working.")}</div>
         {sub("The laser-cut enclosure with the electronics installed")}
         <div class="grid two">{gal}</div>
-      </section>'''
+      </section>"""
     body = project_page(
         p,
+        intro='Our group, the Musical Maniacs, built a light-based instrument. Three light sensors sit under an LED strip, and covering one with your hand makes its buzzer play.',
         sections=sections,
         toc=[('checkpoint-0', 'Team and project'), ('checkpoint-1', 'Project plan'),
              ('checkpoint-2', 'Electronics and code'), ('showcase', 'Finished project')],
-        meta=[('Date', 'December 2026'), ('Built with', 'Raspberry Pi Pico, MicroPython, laser-cut cardboard')],
+        meta=[('Date', 'December 2026'), ('Team', 'Ethan Rapoport, Jim Kuang, Kyle Li'),
+              ('Built with', 'Raspberry Pi Pico, MicroPython, laser-cut cardboard')],
     )
-    return layout(title=f'Final Project · {NAME}', description='My Cornerstone of Engineering 1 group project, checkpoint by checkpoint.',
+    return layout(title=f'{p["code"]}: {p["name"]} · {NAME}',
+                  description='Light Theremin: a light-based instrument built with a Raspberry Pi Pico, three LDRs, three buzzers and an ultrasonic sensor.',
                   body=body, current=p['slug'], progress=True)
 
 

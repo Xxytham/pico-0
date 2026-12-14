@@ -700,6 +700,7 @@ html.menu-open .menu-list a { transform: none; transition: transform .5s var(--e
 .zoom img { width: 100%; transition: transform .9s var(--ease-out); }
 .grid:not(.one) .zoom img { aspect-ratio: 4 / 3; object-fit: cover; }
 .grid.gallery .zoom img { aspect-ratio: 2.2 / 1; }
+.grid.fit .zoom img { aspect-ratio: auto; object-fit: contain; }
 .zoom::after {
   content: ""; position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%;
   background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center / 16px no-repeat;
@@ -871,3 +872,13 @@ html.theme-vt::view-transition-new(root) { z-index: 2; }
   .site-header, .menu, .progress, .dots, .liquid, .tunnel-canvas, .lb, .toc, .pico-controls { display: none !important; }
   .js .line > span, .js .fade-load { opacity: 1 !important; transform: none !important; }
 }
+
+/* Plain text tables (final project) */
+.log { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; margin-top: 14px; }
+.log th, .log td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--fg-2); }
+.log thead th { font-size: 14px; font-weight: 500; color: var(--muted); }
+.log tbody th[scope="row"] { color: var(--fg); font-weight: 600; }
+.log.facts tbody th[scope="row"] { width: 34%; max-width: 220px; }
+.log.weeks { min-width: 760px; }
+.log.weeks tbody th[scope="row"] { width: 13%; }
+.log.tests { min-width: 820px; }
