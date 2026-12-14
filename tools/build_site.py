@@ -569,8 +569,8 @@ def build_home():
   <div class="wrap about-grid">
     <div class="about-copy">
       <h2 class="display section-title" id="about-title">About</h2>
-      <p class="about-lede">My name is Ethan, and on this website you'll find my projects for Cornerstone of Engineering 1.</p>
-      <p>Each one is built around a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>
+      <p class="about-lede">Hi, I'm Ethan! These are the projects I built for Cornerstone of Engineering 1.</p>
+      <p>Each one runs on a Raspberry Pi Pico, wired up on a breadboard and coded in MicroPython.</p>
     </div>
     {pico_model()}
   </div>
@@ -842,8 +842,8 @@ def build_final():
          'Helped Jim laser-cut the cardboard enclosure, put the enclosure together and installed the electronics. (4 h)'),
     ], cls='log weeks')
 
-    owners = table(('Team member', 'Component owned'), [
-        ('Ethan (me)', 'Passive buzzer, breadboard, S8050 transistor'),
+    owners = table(('Who', 'What they worked on'), [
+        ('Ethan', 'Passive buzzer, breadboard, S8050 transistor'),
         ('Jim', 'Passive buzzer, S8050 transistor'),
         ('Kyle', 'Pico kit, breadboard'),
     ])
@@ -858,14 +858,14 @@ def build_final():
     ], cls='log tests')
 
     showcase = [
-        ('overview.jpg', 'The finished enclosure on a table, with the breadboard and battery pack underneath', 'The finished enclosure with the electronics installed.'),
-        ('front-lit.jpg', 'Front view with the LED strip lit along the top edge', 'The LED strip along the top, lit.'),
-        ('inside-leds.jpg', 'Looking into the enclosure at the LED strip and the ultrasonic sensor', 'Inside: the LED strip on the ceiling and the ultrasonic sensor on the side wall.'),
-        ('below-leds.jpg', 'Low angle view of the lit LED strip inside the enclosure', 'The LED strip from below.'),
-        ('inside-sensor.jpg', 'The ultrasonic sensor mounted on the inside wall', 'The ultrasonic sensor mounted on the inside wall.'),
-        ('floor-ldrs.jpg', 'Three light sensors set into the enclosure floor', 'Three light sensors (LDRs) set into the floor.'),
-        ('side.jpg', 'Side view showing the wiring under the floor and the battery pack', 'The wiring under the floor, powered by a battery pack.'),
-        ('side-2.jpg', 'Side view of the enclosure with the lid edge and finger joints', 'The laser-cut finger joints that hold the panels together.'),
+        ('overview.jpg', 'The finished enclosure on a table, with the breadboard and battery pack underneath', 'All done: the laser-cut box with everything installed.'),
+        ('front-lit.jpg', 'Front view with the LED strip lit along the top edge', 'The LED strip lit up along the top.'),
+        ('inside-leds.jpg', 'Looking into the enclosure at the LED strip and the ultrasonic sensor', 'Looking inside: the LED strip on the ceiling and the ultrasonic sensor on the side wall.'),
+        ('below-leds.jpg', 'Low angle view of the lit LED strip inside the enclosure', 'The LED strip from underneath.'),
+        ('inside-sensor.jpg', 'The ultrasonic sensor mounted on the inside wall', 'The ultrasonic sensor, mounted on the inside wall.'),
+        ('floor-ldrs.jpg', 'Three light sensors set into the enclosure floor', 'The three LDRs, set into the floor.'),
+        ('side.jpg', 'Side view showing the wiring under the floor and the battery pack', 'All the wiring hides under the floor, powered by a battery pack.'),
+        ('side-2.jpg', 'Side view of the enclosure with the lid edge and finger joints', 'The finger joints that hold the panels together.'),
     ]
     gal = ''.join(fig(F + f, a, c) for f, a, c in showcase)
 
@@ -876,53 +876,59 @@ def build_final():
     sections = f"""{head('checkpoint-0', 'h-c0', 'Checkpoint 0', 'Team and project', first=True)}
         {team}
         {sub("The problem")}
-        {text("There is a lack of unique instruments. While there are plenty of wind and string instruments, there are fewer that use light or electricity. The theremin uses electricity, but a component using light could also be used.")}
-        {sub("What it needs to do")}
+        {text("We felt like there weren't many unusual instruments out there. There are tons of wind and string instruments, but hardly any that run on light or electricity. The theremin already does electricity, so we wanted to try one that plays with light.")}
+        {sub("What we wanted it to do")}
         {need}
       </section>
 {head('checkpoint-1', 'h-c1', 'Checkpoint 1', 'Project plan')}
-        {text("Each of us came up with a design idea. We chose one with 3 LDRs, 3 passive buzzers and an ultrasonic sensor inside an open box. Having three LDRs plus the ultrasonic sensor gives a wide range of control over the buzzers.",
-              "The LED strip shines down on the LDRs. Each buzzer is matched to one LDR. When an LDR sees less light, because a hand is over it, its buzzer plays.")}
-        {sub("Parts")}
+        {text("We each sketched our own idea first, then picked one design together: 3 light sensors (LDRs), 3 passive buzzers and an ultrasonic sensor, all inside an open box. Three LDRs plus the distance sensor gave us a lot of ways to control the sound.",
+              "The LED strip shines down on the LDRs, and each LDR gets its own buzzer. Put your hand over one and it sees less light, so its buzzer starts playing.")}
+        {sub("Parts list")}
         {parts_tbl}
         {sub("Rough enclosure sketch")}
         <div class="grid two fit">
-          {fig(F + "sketch-final.jpg", "Hand-drawn sketch of the final design: side, top and isometric views showing the LED strip, ultrasonic sensor, LDRs, passive buzzers and Pico", "The design we picked: side, top and isometric views. It shows where the LED strip, ultrasonic sensor, LDRs, buzzers and Pico go.")}
-          {fig(F + "sketch-jim.jpg", "Hand-drawn sketch of an earlier design idea: front, top and isometric views of a wooden enclosure with an LED strip, LDRs and passive buzzers", "Jim's design idea from Step 3: front, top and isometric views.")}
+          {fig(F + "sketch-final.jpg", "Hand-drawn sketch of the final design: side, top and isometric views showing the LED strip, ultrasonic sensor, LDRs, passive buzzers and Pico", "The design we went with, drawn from the side, the top and at an angle. It shows the LED strip, the ultrasonic sensor, the LDRs, the buzzers and the Pico, and where they all go.")}
+          {fig(F + "sketch-jim.jpg", "Hand-drawn sketch of an earlier design idea: front, top and isometric views of a wooden enclosure with an LED strip, LDRs and passive buzzers", "Jim's first idea: a wooden box with the LED strip up top and the LDRs and buzzers along the bottom, drawn from the front, the top and at an angle.")}
         </div>
         {sub("Flowchart")}
-        <div class="grid one narrow fit">{fig(F + "flowchart.png", "Flowchart: start, turn on the LED strip, read and average the LDRs, find the max distance with the ultrasonic sensor, then loop: read the LDRs, set each buzzer's pitch, set the volume from the distance, and play each buzzer whose LDR sees less light than average", "The flowchart for the code.")}</div>
+        <div class="grid one narrow fit">{fig(F + "flowchart-hand.jpg", "Hand-drawn flowchart: start, turn on the LED strip, get readings from LDRs 1, 2 and 3, average them to get the room brightness, then check each LDR in turn and have its buzzer play a frequency based on darkness if it sees less light than average, looping back to LDR 1", "Our hand-drawn flowchart. The Pico turns on the LED strip, reads all three LDRs and averages them to get the room's brightness. Then it checks each LDR in turn. If one sees less light than that average, its buzzer plays a note based on how dark it is, and then it loops back around.")}
+          {fig(F + "flowchart.png", "Flowchart: start, turn on the LED strip, read and average the LDRs, find the max distance with the ultrasonic sensor, then loop: read the LDRs, set each buzzer's pitch, set the volume from the distance, and play each buzzer whose LDR sees less light than average", "The digital version we made later for the updated code. It adds the ultrasonic sensor, which feeds into the volume.")}</div>
         {sub("Weekly log")}
         {weeks}
       </section>
 {head('checkpoint-2', 'h-c2', 'Checkpoint 2', 'Electronics and code')}
         {sub("My component")}
-        {text("I owned a passive buzzer, the breadboard and an S8050 transistor. Jim also owned a passive buzzer and transistor, and Kyle owned the Pico kit and a breadboard. In week 3 I fixed the buzzers not playing and voltage errors in our earlier wiring.")}
+        {text("The parts were on loan to us, and each of us took charge of a few. I worked on a passive buzzer, the breadboard and an S8050 transistor, which switches the buzzer on and off. Jim had a buzzer and a transistor too, and Kyle handled the Pico kit and a breadboard. In week 3 I tracked down why the buzzers weren't playing and fixed some voltage problems in our earlier wiring.")}
         {owners}
         {sub("Wiring")}
-        {callout("Pins (from the code)", "LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP16. Buzzers: GP2 (left), GP5 (middle), GP7 (right), each switched by an S8050 transistor. Ultrasonic sensor: trig GP0, echo GP1.")}
-        <div class="grid one fit">{fig(F + "wiring.png", "Wiring diagram: three LDRs with resistors, an 8-LED strip, three passive buzzers each with a transistor and resistor, and the ultrasonic sensor, all wired to the Pico", "The wiring diagram: the LDRs, LED strip, buzzers with their transistors, and the ultrasonic sensor.")}</div>
-        <div class="grid one narrow">{fig(F + "assembly.jpg", "The cardboard enclosure with the breadboard, Pico and battery pack under its floor", "The breadboard, Pico and battery pack sit under the enclosure floor.")}</div>
+        {callout("Which pin goes where", "LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP16. Buzzers: GP2 (left), GP5 (middle), GP7 (right), each switched by an S8050 transistor. Ultrasonic sensor: trig GP0, echo GP1.")}
+        <div class="grid one fit">{fig(F + "wiring.png", "Wiring diagram: three LDRs with resistors, an 8-LED strip, three passive buzzers each with a transistor and resistor, and the ultrasonic sensor, all wired to the Pico", "Our wiring diagram: the three LDRs, the LED strip, the buzzers with their transistors, and the ultrasonic sensor, all hooked up to the Pico.")}</div>
+        <div class="grid one narrow">{fig(F + "assembly.jpg", "The cardboard enclosure with the breadboard, Pico and battery pack under its floor", "Everything lives under the floor of the box: the breadboard, the Pico and a battery pack.")}</div>
         {sub("Testing log")}
+        {text("We tested on 12/3, one piece at a time and then everything together. The ultrasonic sensor gave us no echo at first, so we went back and checked the code and the wiring before the full test.")}
         {tests}
         {sub("Code")}
+        {text("Jim wrote the final code. Here it is in full.")}
         {code_block(FINAL_CODE, "Kuang_picoproject.py · final code, 12/7/2026")}
       </section>
 {head('showcase', 'h-fs', 'Final showcase', 'Finished project')}
-        {text("When it turns on, the Pico averages the three LDR readings to get the room's brightness, then turns the LED strip on white. Put your hand over an LDR and, when its reading drops below that average, its buzzer plays. The darker the LDR gets, the lower the pitch, and the ultrasonic sensor's distance reading sets the volume (closer is quieter).")}
+        {text("Here's how you play it. When you switch it on, the Pico checks how bright the room is by averaging the three LDRs, then lights up the LED strip. Cover an LDR with your hand and its buzzer kicks in. The darker you make it, the lower the note, and the ultrasonic sensor measures how far away your hand is, which the code uses for the volume.")}
         {sub("Enclosure CAD design")}
-        <div class="grid one fit">{fig(F + "cad.png", "CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes", "The enclosure panels with finger joints, drawn 12/04/2026. The laser-cut file is UltraBox.svg, submitted 12/7/2026.")}</div>
+        <div class="grid one fit">{fig(F + "cad.png", "CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes", "The box laid out flat for the laser cutter, with finger joints along the edges. I drew it on 12/4, and we turned in the cut file (UltraBox.svg) on 12/7.")}</div>
         {sub("It works")}
-        <div class="grid one narrow">{video("videos/final-demo.mp4", F + "demo-poster.jpg", "Video: a hand placed inside the enclosure while it lights up", "The finished project working.")}</div>
-        {sub("The laser-cut enclosure with the electronics installed")}
+        <div class="grid one narrow">{video("videos/final-demo.mp4", F + "demo-poster.jpg", "Video: a hand placed inside the enclosure while it lights up", "The finished project in action.")}</div>
+        {sub("The laser-cut box, with everything installed")}
         <div class="grid two">{gal}</div>
+      </section>
+{head('next', 'h-next', "What's next", 'Coming to a museum')}
+        {text("We're not done with it yet. Right now we're rebuilding and upgrading the Light Theremin for a museum installation. Once the new version is finished, come try it out in person! I'll post the details here when it's up.")}
       </section>"""
     body = project_page(
         p,
-        intro='Our group, the Musical Maniacs, built a light-based instrument. Three light sensors sit under an LED strip, and covering one with your hand makes its buzzer play.',
+        intro='For our final project, my team (the Musical Maniacs: me, Jim Kuang and Kyle Li) built an instrument you play with light. Three light sensors sit under an LED strip, and when you cover one with your hand, its buzzer plays a note.',
         sections=sections,
         toc=[('checkpoint-0', 'Team and project'), ('checkpoint-1', 'Project plan'),
-             ('checkpoint-2', 'Electronics and code'), ('showcase', 'Finished project')],
+             ('checkpoint-2', 'Electronics and code'), ('showcase', 'Finished project'), ('next', "What's next")],
         meta=[('Date', 'December 2026'), ('Team', 'Ethan Rapoport, Jim Kuang, Kyle Li'),
               ('Built with', 'Raspberry Pi Pico, MicroPython, laser-cut cardboard')],
     )

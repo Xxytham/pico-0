@@ -3,7 +3,7 @@
  "step1": {
   "explain": [
    "When the board is flat the LED is on, and when I tilt it the LED turns off. There is no code here. The Pico only gives power, and the tilt switch is part of the loop, so tilting it breaks the loop and the LED loses power.",
-   "The problem I solved was making the LED react to tilting without writing any code."
+   "The challenge here was getting the LED to react to tilting without any code at all."
   ],
   "wiring": "3V3(OUT) (pin 36) → tilt switch → 220 Ω resistor → LED long leg (+) → LED short leg (−) → GND (pin 38)."
  },
