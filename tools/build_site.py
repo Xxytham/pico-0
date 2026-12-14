@@ -913,15 +913,15 @@ def build_final():
       </section>
 {head('showcase', 'h-fs', 'Final showcase', 'Finished project')}
         {text("Here's how you play it. When you switch it on, the Pico checks how bright the room is by averaging the three LDRs, then lights up the LED strip. Cover an LDR with your hand and its buzzer kicks in. The darker you make it, the lower the note, The ultrasonic sensor handles the volume: the closer your hand, the quieter it plays, up to full volume at about 25 cm away.")}
-        {sub("Enclosure CAD design")}
+        {sub("AutoCAD enclosure design")}
         <div class="grid one fit">{fig(F + "cad.png", "CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes", "The box laid out flat for the laser cutter, with finger joints along the edges. I drew it on 12/4, and we turned in the cut file (UltraBox.svg) on 12/7.")}</div>
         {sub("It works")}
         <div class="grid one narrow">{video("videos/final-demo.mp4", F + "demo-poster.jpg", "Video: a hand placed inside the enclosure while it lights up", "The finished project in action.")}</div>
         {sub("The laser-cut box, with everything installed")}
         <div class="grid two">{gal}</div>
       </section>
-{head('next', 'h-next', "What's next", 'Coming to a museum')}
-        {text("We're not done with it yet. Right now we're rebuilding and upgrading the Light Theremin for a museum installation. Once the new version is finished, come try it out in person! I'll post the details here when it's up.")}
+{head('next', 'h-next', "What's next", 'Coming to the Mills College Art Museum')}
+        {text("We're not done with it yet. Right now we're rebuilding and upgrading the Light Theremin for an installation at the Mills College Art Museum. Once the new version is finished, come try it out in person!")}
       </section>"""
     body = project_page(
         p,
