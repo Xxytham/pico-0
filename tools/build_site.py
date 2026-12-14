@@ -898,7 +898,7 @@ def build_final():
       </section>
 {head('checkpoint-2', 'h-c2', 'Checkpoint 2', 'Electronics and code')}
         {sub("My component")}
-        {text("The parts were on loan to us, and each of us took charge of a few. I worked on a passive buzzer, the breadboard and an S8050 transistor, which switches the buzzer on and off. Jim had a buzzer and a transistor too, and Kyle handled the Pico kit and a breadboard. In week 3 I tracked down why the buzzers weren't playing and fixed some voltage problems in our earlier wiring.")}
+        {text("Each of us took charge of different parts. I worked on a passive buzzer, the breadboard and an S8050 transistor, which switches the buzzer on and off. Jim had a buzzer and a transistor too, and Kyle handled the Pico kit and a breadboard. In week 3 I tracked down why the buzzers weren't playing and fixed some voltage problems in our earlier wiring.")}
         {owners}
         {sub("Wiring")}
         {callout("Which pin goes where", "LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP16. Buzzers: GP2 (left), GP5 (middle), GP7 (right), each switched by an S8050 transistor. Ultrasonic sensor: trig GP0, echo GP1.")}
