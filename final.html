@@ -101,8 +101,8 @@
         <div class="table-wrap"><table class="log tests"><thead><tr><th scope="col">Date</th><th scope="col">What was tested</th><th scope="col">Condition</th><th scope="col">Expected result</th><th scope="col">Actual result</th><th scope="col">Fix or next step</th></tr></thead><tbody><tr><th scope="row">12/3/2026</th><td>LDRs detect light level</td><td>Well-lit room</td><td>LDR readings change when covered</td><td>LDR readings change</td><td>Link each LDR to a buzzer</td></tr><tr><th scope="row">12/3/2026</th><td>Buzzers make noise</td><td>Well-lit room</td><td>Buzzers make noise at a steady volume, with the pitch changing with their LDR reading</td><td>Buzzers make sound and change pitch when their LDR is covered</td><td>Test if the ultrasonic sensor can control volume</td></tr><tr><th scope="row">12/3/2026</th><td>Ultrasonic sensor measures distance</td><td>Hand about 1 ft away</td><td>Sensor measures the distance to the hand</td><td>No echo</td><td>Check the code and the sensor wiring</td></tr><tr><th scope="row">12/3/2026</th><td>Everything together: ultrasonic sensor, LDRs, buzzers, LED strip</td><td>LED held above, hand placed some distance from the ultrasonic sensor</td><td>LED strip turns on, LDRs measure light, ultrasonic sensor measures distance, buzzers change with light and distance</td><td>Same as expected</td><td>Finish the housing</td></tr></tbody></table></div>
         <div class="sub"><h3>Code</h3></div>
         <div class="s-text"><p>Jim wrote the final code. Here it is in full.</p></div>
-        <div class="code"><div class="code-bar"><span>Kuang_picoproject.py · final code, 12/7/2026</span><button class="copy" type="button">Copy</button></div><pre><code><span class="ln" data-n="1"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="2">Jim Kuang <span class="t-n">12</span>/<span class="t-n">7</span>/<span class="t-n">2026</span></span>
+        <div class="code"><div class="code-bar"><span>Kuang_picoproject.py · final code, 12/14/2026</span><button class="copy" type="button">Copy</button></div><pre><code><span class="ln" data-n="1"><span class="t-s">&quot;&quot;</span>&quot;</span>
+<span class="ln" data-n="2">Jim Kuang <span class="t-n">12</span>/<span class="t-n">14</span>/<span class="t-n">2026</span></span>
 <span class="ln" data-n="3">Pico Project, controls <span class="t-n">3</span> buzzers using <span class="t-n">3</span> LDRs <span class="t-k">and</span> an ultrasonic sensor</span>
 <span class="ln" data-n="4"><span class="t-s">&quot;&quot;</span>&quot;</span>
 <span class="ln" data-n="5"><span class="t-k">from</span> machine <span class="t-k">import</span> Pin, <span class="t-u">PWM</span>, <span class="t-u">ADC</span>, time_pulse_us</span>
@@ -179,7 +179,7 @@
 <span class="ln" data-n="76">        <span class="t-b">print</span>(<span class="t-s">&quot;No echo&quot;</span>)</span>
 <span class="ln" data-n="77">        measured_distance = <span class="t-n">1</span></span>
 <span class="ln" data-n="78">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="79">        measured_distance = echo_time * <span class="t-n">0.0343</span> / <span class="t-n">2</span></span>
+<span class="ln" data-n="79">        measured_distance = echo_time * <span class="t-n">0.0343</span> / <span class="t-n">2</span> <span class="t-c">#in cm</span></span>
 <span class="ln" data-n="80">    <span class="t-k">return</span> measured_distance</span>
 <span class="ln" data-n="81"></span>
 <span class="ln" data-n="82">    </span>
@@ -212,7 +212,7 @@
 <span class="ln" data-n="109">    </span>
 <span class="ln" data-n="110">    <span class="t-c">#update volume</span></span>
 <span class="ln" data-n="111">    distance = measure_distance()</span>
-<span class="ln" data-n="112">    volume = <span class="t-b">int</span>((distance*<span class="t-n">5</span>)*<span class="t-n">32768</span>) <span class="t-c">#sets volume (0-32768) depending on distance. close = quiet, far = loud</span></span>
+<span class="ln" data-n="112">    volume = <span class="t-b">int</span>((distance/<span class="t-n">25</span>)*<span class="t-n">32768</span>) <span class="t-c">#sets volume (0-32768) depending on distance. close = quiet, far = loud</span></span>
 <span class="ln" data-n="113">    <span class="t-k">if</span> volume&gt;<span class="t-n">32768</span>:</span>
 <span class="ln" data-n="114">        volume = <span class="t-n">32768</span></span>
 <span class="ln" data-n="115">    <span class="t-k">if</span> volume&lt;<span class="t-n">0</span>:</span>
@@ -244,7 +244,7 @@
       </section>
       <section class="p-section" id="showcase" aria-labelledby="h-fs">
         <div class="s-head"><p class="s-num">Final showcase</p><h2 class="s-title" id="h-fs">Finished project</h2></div>
-        <div class="s-text"><p>Here&#x27;s how you play it. When you switch it on, the Pico checks how bright the room is by averaging the three LDRs, then lights up the LED strip. Cover an LDR with your hand and its buzzer kicks in. The darker you make it, the lower the note, and the ultrasonic sensor measures how far away your hand is, which the code uses for the volume.</p></div>
+        <div class="s-text"><p>Here&#x27;s how you play it. When you switch it on, the Pico checks how bright the room is by averaging the three LDRs, then lights up the LED strip. Cover an LDR with your hand and its buzzer kicks in. The darker you make it, the lower the note, The ultrasonic sensor handles the volume: the closer your hand, the quieter it plays, up to full volume at about 25 cm away.</p></div>
         <div class="sub"><h3>Enclosure CAD design</h3></div>
         <div class="grid one fit"><figure class="m"><a class="zoom" href="images/final/cad.png" data-zoom aria-label="View larger: CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes"><img src="images/final/cad.png" alt="CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes" width="1086" height="824" loading="lazy" decoding="async"></a><figcaption>The box laid out flat for the laser cutter, with finger joints along the edges. I drew it on 12/4, and we turned in the cut file (UltraBox.svg) on 12/7.</figcaption></figure></div>
         <div class="sub"><h3>It works</h3></div>

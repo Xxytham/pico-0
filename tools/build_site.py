@@ -909,10 +909,10 @@ def build_final():
         {tests}
         {sub("Code")}
         {text("Jim wrote the final code. Here it is in full.")}
-        {code_block(FINAL_CODE, "Kuang_picoproject.py · final code, 12/7/2026")}
+        {code_block(FINAL_CODE, "Kuang_picoproject.py · final code, 12/14/2026")}
       </section>
 {head('showcase', 'h-fs', 'Final showcase', 'Finished project')}
-        {text("Here's how you play it. When you switch it on, the Pico checks how bright the room is by averaging the three LDRs, then lights up the LED strip. Cover an LDR with your hand and its buzzer kicks in. The darker you make it, the lower the note, and the ultrasonic sensor measures how far away your hand is, which the code uses for the volume.")}
+        {text("Here's how you play it. When you switch it on, the Pico checks how bright the room is by averaging the three LDRs, then lights up the LED strip. Cover an LDR with your hand and its buzzer kicks in. The darker you make it, the lower the note, The ultrasonic sensor handles the volume: the closer your hand, the quieter it plays, up to full volume at about 25 cm away.")}
         {sub("Enclosure CAD design")}
         <div class="grid one fit">{fig(F + "cad.png", "CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes", "The box laid out flat for the laser cutter, with finger joints along the edges. I drew it on 12/4, and we turned in the cut file (UltraBox.svg) on 12/7.")}</div>
         {sub("It works")}

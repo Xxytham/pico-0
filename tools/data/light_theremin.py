@@ -1,5 +1,5 @@
 """
-Jim Kuang 12/7/2026
+Jim Kuang 12/14/2026
 Pico Project, controls 3 buzzers using 3 LDRs and an ultrasonic sensor
 """
 from machine import Pin, PWM, ADC, time_pulse_us
@@ -76,7 +76,7 @@ def measure_distance(): #uses ultrasonic sensor to detect distance
         print("No echo")
         measured_distance = 1
     else:
-        measured_distance = echo_time * 0.0343 / 2
+        measured_distance = echo_time * 0.0343 / 2 #in cm
     return measured_distance
 
     
@@ -109,7 +109,7 @@ while True:
     
     #update volume
     distance = measure_distance()
-    volume = int((distance*5)*32768) #sets volume (0-32768) depending on distance. close = quiet, far = loud
+    volume = int((distance/25)*32768) #sets volume (0-32768) depending on distance. close = quiet, far = loud
     if volume>32768:
         volume = 32768
     if volume<0:
