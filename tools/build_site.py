@@ -900,16 +900,16 @@ def build_final():
         {text("I owned a passive buzzer, the breadboard and an S8050 transistor. Jim also owned a passive buzzer and transistor, and Kyle owned the Pico kit and a breadboard. In week 3 I fixed the buzzers not playing and voltage errors in our earlier wiring.")}
         {owners}
         {sub("Wiring")}
-        {callout("Pins (from the code)", "LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP15. Buzzers: GP1 (left), GP2 (middle), GP3 (right). Each buzzer is switched by an S8050 transistor.")}
+        {callout("Pins (from the code)", "LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP16. Buzzers: GP2 (left), GP5 (middle), GP7 (right), each switched by an S8050 transistor. Ultrasonic sensor: trig GP0, echo GP1.")}
         <div class="grid one fit">{fig(F + "wiring.png", "Wiring diagram: three LDRs with resistors, an 8-LED strip, three passive buzzers each with a transistor and resistor, and the ultrasonic sensor, all wired to the Pico", "The wiring diagram: the LDRs, LED strip, buzzers with their transistors, and the ultrasonic sensor.")}</div>
         <div class="grid one narrow">{fig(F + "assembly.jpg", "The cardboard enclosure with the breadboard, Pico and battery pack under its floor", "The breadboard, Pico and battery pack sit under the enclosure floor.")}</div>
         {sub("Testing log")}
         {tests}
         {sub("Code")}
-        {code_block(FINAL_CODE, "light_theremin.py")}
+        {code_block(FINAL_CODE, "Kuang_picoproject.py · final code, 12/7/2026")}
       </section>
 {head('showcase', 'h-fs', 'Final showcase', 'Finished project')}
-        {text("When it turns on, the LED strip lights up white and each LDR records how bright it is. Put your hand over an LDR and, once its reading drops far enough below that starting level, its buzzer plays. The pitch follows how much light that LDR still gets (20 to 2000 Hz), and the ultrasonic sensor sets the volume from how far away your hand is.")}
+        {text("When it turns on, the Pico averages the three LDR readings to get the room's brightness, then turns the LED strip on white. Put your hand over an LDR and, when its reading drops below that average, its buzzer plays. The darker the LDR gets, the lower the pitch, and the ultrasonic sensor's distance reading sets the volume (closer is quieter).")}
         {sub("Enclosure CAD design")}
         <div class="grid one fit">{fig(F + "cad.png", "CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes", "The enclosure panels with finger joints, drawn 12/04/2026. The laser-cut file is UltraBox.svg, submitted 12/7/2026.")}</div>
         {sub("It works")}

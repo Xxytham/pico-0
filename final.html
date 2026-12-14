@@ -92,247 +92,156 @@
         <div class="s-text"><p>I owned a passive buzzer, the breadboard and an S8050 transistor. Jim also owned a passive buzzer and transistor, and Kyle owned the Pico kit and a breadboard. In week 3 I fixed the buzzers not playing and voltage errors in our earlier wiring.</p></div>
         <div class="table-wrap"><table class="log"><thead><tr><th scope="col">Team member</th><th scope="col">Component owned</th></tr></thead><tbody><tr><th scope="row">Ethan (me)</th><td>Passive buzzer, breadboard, S8050 transistor</td></tr><tr><th scope="row">Jim</th><td>Passive buzzer, S8050 transistor</td></tr><tr><th scope="row">Kyle</th><td>Pico kit, breadboard</td></tr></tbody></table></div>
         <div class="sub"><h3>Wiring</h3></div>
-        <p class="callout"><b>Pins (from the code)</b>LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP15. Buzzers: GP1 (left), GP2 (middle), GP3 (right). Each buzzer is switched by an S8050 transistor.</p>
+        <p class="callout"><b>Pins (from the code)</b>LDRs: GP28 (left), GP27 (middle), GP26 (right). LED strip: GP16. Buzzers: GP2 (left), GP5 (middle), GP7 (right), each switched by an S8050 transistor. Ultrasonic sensor: trig GP0, echo GP1.</p>
         <div class="grid one fit"><figure class="m"><a class="zoom" href="images/final/wiring.png" data-zoom aria-label="View larger: Wiring diagram: three LDRs with resistors, an 8-LED strip, three passive buzzers each with a transistor and resistor, and the ultrasonic sensor, all wired to the Pico"><img src="images/final/wiring.png" alt="Wiring diagram: three LDRs with resistors, an 8-LED strip, three passive buzzers each with a transistor and resistor, and the ultrasonic sensor, all wired to the Pico" width="1352" height="875" loading="lazy" decoding="async"></a><figcaption>The wiring diagram: the LDRs, LED strip, buzzers with their transistors, and the ultrasonic sensor.</figcaption></figure></div>
         <div class="grid one narrow"><figure class="m"><a class="zoom" href="images/final/assembly.jpg" data-zoom aria-label="View larger: The cardboard enclosure with the breadboard, Pico and battery pack under its floor"><img src="images/final/assembly.jpg" alt="The cardboard enclosure with the breadboard, Pico and battery pack under its floor" width="1600" height="901" loading="lazy" decoding="async"></a><figcaption>The breadboard, Pico and battery pack sit under the enclosure floor.</figcaption></figure></div>
         <div class="sub"><h3>Testing log</h3></div>
         <div class="table-wrap"><table class="log tests"><thead><tr><th scope="col">Date</th><th scope="col">What was tested</th><th scope="col">Condition</th><th scope="col">Expected result</th><th scope="col">Actual result</th><th scope="col">Fix or next step</th></tr></thead><tbody><tr><th scope="row">12/3/2026</th><td>LDRs detect light level</td><td>Well-lit room</td><td>LDR readings change when covered</td><td>LDR readings change</td><td>Link each LDR to a buzzer</td></tr><tr><th scope="row">12/3/2026</th><td>Buzzers make noise</td><td>Well-lit room</td><td>Buzzers make noise at a steady volume, with the pitch changing with their LDR reading</td><td>Buzzers make sound and change pitch when their LDR is covered</td><td>Test if the ultrasonic sensor can control volume</td></tr><tr><th scope="row">12/3/2026</th><td>Ultrasonic sensor measures distance</td><td>Hand about 1 ft away</td><td>Sensor measures the distance to the hand</td><td>No echo</td><td>Check the code and the sensor wiring</td></tr><tr><th scope="row">12/3/2026</th><td>Everything together: ultrasonic sensor, LDRs, buzzers, LED strip</td><td>LED held above, hand placed some distance from the ultrasonic sensor</td><td>LED strip turns on, LDRs measure light, ultrasonic sensor measures distance, buzzers change with light and distance</td><td>Same as expected</td><td>Finish the housing</td></tr></tbody></table></div>
         <div class="sub"><h3>Code</h3></div>
-        <div class="code"><div class="code-bar"><span>light_theremin.py</span><button class="copy" type="button">Copy</button></div><pre><code><span class="ln" data-n="1"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="2">Pico Project</span>
-<span class="ln" data-n="3"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="4"><span class="t-k">from</span> machine <span class="t-k">import</span> Pin, <span class="t-u">PWM</span>, <span class="t-u">ADC</span>, time_pulse_us</span>
-<span class="ln" data-n="5"><span class="t-k">import</span> time</span>
-<span class="ln" data-n="6"><span class="t-k">import</span> neopixel</span>
-<span class="ln" data-n="7"></span>
+        <div class="code"><div class="code-bar"><span>Kuang_picoproject.py · final code, 12/7/2026</span><button class="copy" type="button">Copy</button></div><pre><code><span class="ln" data-n="1"><span class="t-s">&quot;&quot;</span>&quot;</span>
+<span class="ln" data-n="2">Jim Kuang <span class="t-n">12</span>/<span class="t-n">7</span>/<span class="t-n">2026</span></span>
+<span class="ln" data-n="3">Pico Project, controls <span class="t-n">3</span> buzzers using <span class="t-n">3</span> LDRs <span class="t-k">and</span> an ultrasonic sensor</span>
+<span class="ln" data-n="4"><span class="t-s">&quot;&quot;</span>&quot;</span>
+<span class="ln" data-n="5"><span class="t-k">from</span> machine <span class="t-k">import</span> Pin, <span class="t-u">PWM</span>, <span class="t-u">ADC</span>, time_pulse_us</span>
+<span class="ln" data-n="6"><span class="t-k">import</span> time</span>
+<span class="ln" data-n="7"><span class="t-k">import</span> neopixel</span>
 <span class="ln" data-n="8"></span>
 <span class="ln" data-n="9"></span>
 <span class="ln" data-n="10"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="11"><span class="t-u">TEST</span> <span class="t-u">SETTINGS</span></span>
+<span class="ln" data-n="11"><span class="t-u">SETUP</span></span>
 <span class="ln" data-n="12"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="13"><span class="t-u">USE_ULTRASONIC</span> = <span class="t-k">False</span>     <span class="t-c">#False = echo unplugged, use FAKE_DISTANCE instead of the sensor</span></span>
-<span class="ln" data-n="14"><span class="t-u">FAKE_DISTANCE</span> = <span class="t-n">30</span>         <span class="t-c">#pretend distance (cm) while testing</span></span>
-<span class="ln" data-n="15"><span class="t-u">LED_TEST</span> = <span class="t-k">True</span>            <span class="t-c">#flash red, green, blue at startup to check the strip</span></span>
-<span class="ln" data-n="16"><span class="t-u">LED_BRIGHTNESS</span> = <span class="t-n">1.0</span>       <span class="t-c">#0.0-1.0. If only red shows, try 0.3 to see if it&#x27;s a power problem</span></span>
-<span class="ln" data-n="17"><span class="t-u">PLAY_THRESHOLD</span> = <span class="t-n">1500</span>      <span class="t-c">#an ldr must drop this far below ITS OWN baseline before its buzzer plays</span></span>
-<span class="ln" data-n="18"><span class="t-u">CAL_SAMPLES</span> = <span class="t-n">50</span>           <span class="t-c">#readings averaged per ldr during calibration</span></span>
-<span class="ln" data-n="19"><span class="t-u">BUZZER_TEST</span> = <span class="t-k">True</span>         <span class="t-c">#play a short scale on each buzzer pin at startup</span></span>
-<span class="ln" data-n="20"><span class="t-u">TEST_VOLUME</span> = <span class="t-n">3000</span>         <span class="t-c">#low volume for testing (0 = silent, 32768 = loudest)</span></span>
-<span class="ln" data-n="21"><span class="t-u">TEST_PINS</span> = (<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">18</span>)  <span class="t-c">#pins the buzzer test tries: the 3 buzzers in this code + GP18</span></span>
-<span class="ln" data-n="22"></span>
+<span class="ln" data-n="13"><span class="t-c">#VARS</span></span>
+<span class="ln" data-n="14">highest_freq = <span class="t-n">4000</span> <span class="t-c">#in Hz</span></span>
+<span class="ln" data-n="15">lowest_freq = <span class="t-n">1000</span> <span class="t-c">#in Hz</span></span>
+<span class="ln" data-n="16">frequency_initial = <span class="t-n">1000</span> <span class="t-c">#frequency of buzzers when starting (Hz)</span></span>
+<span class="ln" data-n="17"></span>
+<span class="ln" data-n="18">avg_room_brightness = <span class="t-n">0</span> <span class="t-c">#avg brightness detected by ldrs</span></span>
+<span class="ln" data-n="19"></span>
+<span class="ln" data-n="20"><span class="t-c">#ULTRASONIC SENSOR</span></span>
+<span class="ln" data-n="21">trig = Pin(<span class="t-n">0</span>, Pin.<span class="t-u">OUT</span>)</span>
+<span class="ln" data-n="22">echo = Pin(<span class="t-n">1</span>, Pin.<span class="t-u">IN</span>)</span>
 <span class="ln" data-n="23"></span>
-<span class="ln" data-n="24"></span>
-<span class="ln" data-n="25"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="26"><span class="t-u">SETUP</span></span>
-<span class="ln" data-n="27"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="28"><span class="t-c">#VARS</span></span>
-<span class="ln" data-n="29">highest_freq = <span class="t-n">2000</span> <span class="t-c">#in Hz</span></span>
-<span class="ln" data-n="30">lowest_freq = <span class="t-n">20</span> <span class="t-c">#in Hz</span></span>
-<span class="ln" data-n="31">frequency_initial = <span class="t-n">1000</span> <span class="t-c">#frequency of buzzers when starting (Hz)</span></span>
-<span class="ln" data-n="32"></span>
-<span class="ln" data-n="33">baseline = [<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>] <span class="t-c">#each ldr&#x27;s own calibrated brightness (left, mid, right)</span></span>
-<span class="ln" data-n="34"></span>
-<span class="ln" data-n="35"><span class="t-c">#ULTRASONIC SENSOR</span></span>
-<span class="ln" data-n="36"><span class="t-c">#NOTE: GP2 and GP3 are ALSO used by buzzer_mid and buzzer_right below.</span></span>
-<span class="ln" data-n="37"><span class="t-c">#Move the ultrasonic (or those buzzers) to free pins before setting USE_ULTRASONIC = True.</span></span>
-<span class="ln" data-n="38"><span class="t-k">if</span> <span class="t-u">USE_ULTRASONIC</span>:</span>
-<span class="ln" data-n="39">    trig = Pin(<span class="t-n">2</span>, Pin.<span class="t-u">OUT</span>)</span>
-<span class="ln" data-n="40">    echo = Pin(<span class="t-n">3</span>, Pin.<span class="t-u">IN</span>)</span>
-<span class="ln" data-n="41"></span>
-<span class="ln" data-n="42"><span class="t-c">#LDR</span></span>
-<span class="ln" data-n="43">ldr_left = <span class="t-u">ADC</span>(<span class="t-n">28</span>) <span class="t-c"># analog to digital converter</span></span>
-<span class="ln" data-n="44">ldr_mid = <span class="t-u">ADC</span>(<span class="t-n">27</span>)</span>
-<span class="ln" data-n="45">ldr_right = <span class="t-u">ADC</span>(<span class="t-n">26</span>)</span>
-<span class="ln" data-n="46"></span>
-<span class="ln" data-n="47"><span class="t-c">#LED STRIP</span></span>
-<span class="ln" data-n="48">strip = neopixel.NeoPixel(Pin(<span class="t-n">15</span>), <span class="t-n">8</span>) <span class="t-c">#(pin, amount of leds)</span></span>
-<span class="ln" data-n="49"></span>
-<span class="ln" data-n="50"><span class="t-c">#BUZZER TEST (runs before the buzzers are set up so it can&#x27;t interfere with them)</span></span>
-<span class="ln" data-n="51"><span class="t-k">def</span> <span class="t-f">buzzer_test</span>():</span>
-<span class="ln" data-n="52">    <span class="t-b">print</span>(<span class="t-s">&quot;BUZZER TEST - listen for which pin makes sound&quot;</span>)</span>
-<span class="ln" data-n="53">    <span class="t-k">for</span> p <span class="t-k">in</span> <span class="t-u">TEST_PINS</span>:</span>
-<span class="ln" data-n="54">        <span class="t-b">print</span>(<span class="t-s">&quot;Playing a scale on GP&quot;</span> + <span class="t-b">str</span>(p))</span>
-<span class="ln" data-n="55">        b = <span class="t-u">PWM</span>(Pin(p))</span>
-<span class="ln" data-n="56">        <span class="t-k">for</span> f <span class="t-k">in</span> (<span class="t-n">262</span>, <span class="t-n">330</span>, <span class="t-n">392</span>, <span class="t-n">523</span>):</span>
-<span class="ln" data-n="57">            b.freq(f)</span>
-<span class="ln" data-n="58">            b.duty_u16(<span class="t-u">TEST_VOLUME</span>)</span>
-<span class="ln" data-n="59">            time.sleep(.<span class="t-n">3</span>)</span>
-<span class="ln" data-n="60">        b.duty_u16(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="61">        b.deinit()</span>
-<span class="ln" data-n="62">        <span class="t-b">print</span>(<span class="t-s">&quot;Steady ON on GP&quot;</span> + <span class="t-b">str</span>(p) + <span class="t-s">&quot; (only an ACTIVE buzzer beeps here)&quot;</span>)</span>
-<span class="ln" data-n="63">        pin = Pin(p, Pin.<span class="t-u">OUT</span>)</span>
-<span class="ln" data-n="64">        pin.value(<span class="t-n">1</span>)</span>
-<span class="ln" data-n="65">        time.sleep(.<span class="t-n">5</span>)</span>
-<span class="ln" data-n="66">        pin.value(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="67">        time.sleep(.<span class="t-n">5</span>)</span>
-<span class="ln" data-n="68">    <span class="t-b">print</span>(<span class="t-s">&quot;Buzzer test done.&quot;</span>)</span>
-<span class="ln" data-n="69">    <span class="t-b">print</span>(<span class="t-s">&quot;    Scale heard on a pin     -&gt; that pin has a working passive buzzer&quot;</span>)</span>
-<span class="ln" data-n="70">    <span class="t-b">print</span>(<span class="t-s">&quot;    Only steady ON heard     -&gt; active buzzer, can&#x27;t change pitch&quot;</span>)</span>
-<span class="ln" data-n="71">    <span class="t-b">print</span>(<span class="t-s">&quot;    Nothing on any pin       -&gt; check buzzer + to the GP pin and - to GND&quot;</span>)</span>
-<span class="ln" data-n="72"></span>
-<span class="ln" data-n="73"><span class="t-k">if</span> <span class="t-u">BUZZER_TEST</span>:</span>
-<span class="ln" data-n="74">    buzzer_test()</span>
-<span class="ln" data-n="75"></span>
-<span class="ln" data-n="76"><span class="t-c">#BUZZER</span></span>
-<span class="ln" data-n="77">buzzer_left = <span class="t-u">PWM</span>(Pin(<span class="t-n">1</span>)) <span class="t-c"># pulse width modulation</span></span>
-<span class="ln" data-n="78">buzzer_mid = <span class="t-u">PWM</span>(Pin(<span class="t-n">2</span>))</span>
-<span class="ln" data-n="79">buzzer_right = <span class="t-u">PWM</span>(Pin(<span class="t-n">3</span>))</span>
-<span class="ln" data-n="80"><span class="t-c">#sets buzzers to 0% duty, determines volume. 0(0% duty) = silent, 32768(50% duty) = loudest</span></span>
-<span class="ln" data-n="81">buzzer_left.duty_u16(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="82">buzzer_mid.duty_u16(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="83">buzzer_right.duty_u16(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="84"><span class="t-c">#buzzers emit a given frequency (Hz)</span></span>
-<span class="ln" data-n="85">buzzer_left.freq(frequency_initial)</span>
-<span class="ln" data-n="86">buzzer_mid.freq(frequency_initial)</span>
-<span class="ln" data-n="87">buzzer_right.freq(frequency_initial)</span>
-<span class="ln" data-n="88"></span>
-<span class="ln" data-n="89"><span class="t-c">#METHODS</span></span>
-<span class="ln" data-n="90"><span class="t-k">def</span> <span class="t-f">get_ldr_readings</span>():</span>
-<span class="ln" data-n="91">    reading_left = ldr_left.read_u16()</span>
-<span class="ln" data-n="92">    reading_mid = ldr_mid.read_u16()</span>
-<span class="ln" data-n="93">    reading_right = ldr_right.read_u16()</span>
-<span class="ln" data-n="94">    ldr_readings = [reading_left, reading_mid, reading_right]</span>
-<span class="ln" data-n="95">    <span class="t-k">return</span> ldr_readings</span>
-<span class="ln" data-n="96"></span>
-<span class="ln" data-n="97"><span class="t-k">def</span> <span class="t-f">light_to_freq</span>(brightness, base): <span class="t-c">#change an ldr light value to a buzzer frequency (20-2000), relative to that ldr&#x27;s own baseline. brighter = higher frequency</span></span>
-<span class="ln" data-n="98">    <span class="t-k">if</span>(brightness &gt; base + <span class="t-u">PLAY_THRESHOLD</span>):</span>
-<span class="ln" data-n="99">        <span class="t-b">print</span>(<span class="t-s">&quot;brightness is higher than calibrated brightness.&quot;</span>)</span>
-<span class="ln" data-n="100">    frequency = <span class="t-b">int</span>((brightness/base)*<span class="t-n">1800</span> + <span class="t-n">20</span>)</span>
-<span class="ln" data-n="101">    <span class="t-k">return</span> <span class="t-b">max</span>(lowest_freq, <span class="t-b">min</span>(frequency, highest_freq))</span>
-<span class="ln" data-n="102"></span>
-<span class="ln" data-n="103"><span class="t-k">def</span> <span class="t-f">measure_distance</span>(): <span class="t-c">#uses ultrasonic sensor to detect distance</span></span>
-<span class="ln" data-n="104">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-u">USE_ULTRASONIC</span>:</span>
-<span class="ln" data-n="105">        <span class="t-k">return</span> <span class="t-u">FAKE_DISTANCE</span> <span class="t-c">#testing: pretend the sensor always sees this distance</span></span>
-<span class="ln" data-n="106"></span>
-<span class="ln" data-n="107">    measured_distance = <span class="t-n">0</span></span>
-<span class="ln" data-n="108"></span>
-<span class="ln" data-n="109">    <span class="t-c"># Send a 10 microsecond pulse on Trig</span></span>
-<span class="ln" data-n="110">    trig.value(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="111">    time.sleep_us(<span class="t-n">2</span>)</span>
-<span class="ln" data-n="112">    trig.value(<span class="t-n">1</span>)</span>
-<span class="ln" data-n="113">    time.sleep_us(<span class="t-n">10</span>)</span>
-<span class="ln" data-n="114">    trig.value(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="115">    <span class="t-c"># Measure how long Echo stays HIGH (give up after 30 ms)</span></span>
-<span class="ln" data-n="116">    echo_time = time_pulse_us(echo, <span class="t-n">1</span>, <span class="t-n">30000</span>)</span>
-<span class="ln" data-n="117"></span>
-<span class="ln" data-n="118">    <span class="t-k">if</span> echo_time &lt; <span class="t-n">0</span>:</span>
-<span class="ln" data-n="119">        <span class="t-b">print</span>(<span class="t-s">&quot;No echo&quot;</span>)</span>
-<span class="ln" data-n="120">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="121">        measured_distance = echo_time * <span class="t-n">0.0343</span> / <span class="t-n">2</span></span>
-<span class="ln" data-n="122">    <span class="t-k">return</span> measured_distance</span>
-<span class="ln" data-n="123"></span>
-<span class="ln" data-n="124"><span class="t-k">def</span> <span class="t-f">set_strip</span>(color): <span class="t-c">#sets every led on the strip to one color</span></span>
-<span class="ln" data-n="125">    scaled = tuple(<span class="t-b">int</span>(c * <span class="t-u">LED_BRIGHTNESS</span>) <span class="t-k">for</span> c <span class="t-k">in</span> color)</span>
-<span class="ln" data-n="126">    <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">0</span>,<span class="t-n">8</span>):</span>
-<span class="ln" data-n="127">        strip[i] = scaled</span>
-<span class="ln" data-n="128">    strip.write()</span>
-<span class="ln" data-n="129"></span>
-<span class="ln" data-n="130"></span>
-<span class="ln" data-n="131"></span>
-<span class="ln" data-n="132"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="133">=======================</span>
-<span class="ln" data-n="134"><span class="t-u">PICO</span> <span class="t-u">STARTS</span> <span class="t-u">DOING</span> <span class="t-u">STUFF</span></span>
-<span class="ln" data-n="135">=======================</span>
-<span class="ln" data-n="136"><span class="t-s">&quot;&quot;</span>&quot;</span>
-<span class="ln" data-n="137"><span class="t-c">#check the led strip: each color should show on all 8 leds</span></span>
-<span class="ln" data-n="138"><span class="t-k">if</span> <span class="t-u">LED_TEST</span>:</span>
-<span class="ln" data-n="139">    <span class="t-k">for</span> name, color <span class="t-k">in</span> ((<span class="t-s">&quot;RED&quot;</span>, (<span class="t-n">255</span>,<span class="t-n">0</span>,<span class="t-n">0</span>)), (<span class="t-s">&quot;GREEN&quot;</span>, (<span class="t-n">0</span>,<span class="t-n">255</span>,<span class="t-n">0</span>)), (<span class="t-s">&quot;BLUE&quot;</span>, (<span class="t-n">0</span>,<span class="t-n">0</span>,<span class="t-n">255</span>))):</span>
-<span class="ln" data-n="140">        <span class="t-b">print</span>(<span class="t-s">&quot;LED test:&quot;</span>, name)</span>
-<span class="ln" data-n="141">        set_strip(color)</span>
-<span class="ln" data-n="142">        time.sleep(<span class="t-n">1</span>)</span>
-<span class="ln" data-n="143"></span>
-<span class="ln" data-n="144">    <span class="t-c">#white on ONE led at a time, moving down the strip</span></span>
-<span class="ln" data-n="145">    <span class="t-b">print</span>(<span class="t-s">&quot;LED test: single WHITE led moving down the strip&quot;</span>)</span>
-<span class="ln" data-n="146">    <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">0</span>,<span class="t-n">8</span>):</span>
-<span class="ln" data-n="147">        <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">0</span>,<span class="t-n">8</span>):</span>
-<span class="ln" data-n="148">            strip[j] = (<span class="t-n">0</span>,<span class="t-n">0</span>,<span class="t-n">0</span>)</span>
-<span class="ln" data-n="149">        strip[i] = (<span class="t-n">255</span>,<span class="t-n">255</span>,<span class="t-n">255</span>)</span>
-<span class="ln" data-n="150">        strip.write()</span>
-<span class="ln" data-n="151">        time.sleep(.<span class="t-n">3</span>)</span>
-<span class="ln" data-n="152"></span>
-<span class="ln" data-n="153">    <span class="t-c">#white filling up the strip: 1 led, then 2, then 3... up to all 8</span></span>
-<span class="ln" data-n="154">    <span class="t-b">print</span>(<span class="t-s">&quot;LED test: WHITE filling up the strip&quot;</span>)</span>
-<span class="ln" data-n="155">    <span class="t-k">for</span> count <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>,<span class="t-n">9</span>):</span>
-<span class="ln" data-n="156">        <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">0</span>,<span class="t-n">8</span>):</span>
-<span class="ln" data-n="157">            strip[j] = (<span class="t-n">255</span>,<span class="t-n">255</span>,<span class="t-n">255</span>) <span class="t-k">if</span> j &lt; count <span class="t-k">else</span> (<span class="t-n">0</span>,<span class="t-n">0</span>,<span class="t-n">0</span>)</span>
-<span class="ln" data-n="158">        strip.write()</span>
-<span class="ln" data-n="159">        <span class="t-b">print</span>(<span class="t-s">&quot;      &quot;</span>, count, <span class="t-s">&quot;white leds on - still white?&quot;</span>)</span>
-<span class="ln" data-n="160">        time.sleep(<span class="t-n">1</span>)</span>
-<span class="ln" data-n="161"></span>
-<span class="ln" data-n="162">    <span class="t-c">#all 8 white, getting brighter</span></span>
-<span class="ln" data-n="163">    <span class="t-b">print</span>(<span class="t-s">&quot;LED test: all 8 WHITE, getting brighter&quot;</span>)</span>
-<span class="ln" data-n="164">    <span class="t-k">for</span> percent <span class="t-k">in</span> (<span class="t-n">10</span>, <span class="t-n">25</span>, <span class="t-n">50</span>, <span class="t-n">75</span>, <span class="t-n">100</span>):</span>
-<span class="ln" data-n="165">        level = <span class="t-b">int</span>(<span class="t-n">255</span> * percent / <span class="t-n">100</span>)</span>
-<span class="ln" data-n="166">        <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">0</span>,<span class="t-n">8</span>):</span>
-<span class="ln" data-n="167">            strip[j] = (level,level,level)</span>
-<span class="ln" data-n="168">        strip.write()</span>
-<span class="ln" data-n="169">        <span class="t-b">print</span>(<span class="t-s">&quot;      &quot;</span>, percent, <span class="t-s">&quot;% brightness - still white?&quot;</span>)</span>
-<span class="ln" data-n="170">        time.sleep(<span class="t-n">1</span>)</span>
-<span class="ln" data-n="171">    <span class="t-b">print</span>(<span class="t-s">&quot;LED test done. Note the LAST step that still looked white.&quot;</span>)</span>
-<span class="ln" data-n="172"></span>
-<span class="ln" data-n="173"><span class="t-c">#turn on led strip</span></span>
-<span class="ln" data-n="174"><span class="t-b">print</span>(<span class="t-s">&quot;LED strip: WHITE&quot;</span>)</span>
-<span class="ln" data-n="175">set_strip((<span class="t-n">255</span>,<span class="t-n">255</span>,<span class="t-n">255</span>))</span>
-<span class="ln" data-n="176">time.sleep(.<span class="t-n">5</span>)</span>
-<span class="ln" data-n="177"><span class="t-c">#calibrate light on ldrs: average many readings for EACH ldr separately</span></span>
-<span class="ln" data-n="178"><span class="t-k">for</span> n <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-u">CAL_SAMPLES</span>):</span>
-<span class="ln" data-n="179">    readings = get_ldr_readings()</span>
-<span class="ln" data-n="180">    <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">3</span>):</span>
-<span class="ln" data-n="181">        baseline[i] += readings[i]</span>
-<span class="ln" data-n="182">    time.sleep_ms(<span class="t-n">10</span>)</span>
-<span class="ln" data-n="183"><span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">3</span>):</span>
-<span class="ln" data-n="184">    baseline[i] /= <span class="t-u">CAL_SAMPLES</span></span>
-<span class="ln" data-n="185"><span class="t-b">print</span>(<span class="t-s">&quot;Calibrated brightness (L, M, R):&quot;</span>, [<span class="t-b">int</span>(b) <span class="t-k">for</span> b <span class="t-k">in</span> baseline])</span>
-<span class="ln" data-n="186"></span>
-<span class="ln" data-n="187"><span class="t-c">#Calibrate ultrasonic sensor distance</span></span>
-<span class="ln" data-n="188">max_distance = measure_distance()</span>
-<span class="ln" data-n="189"><span class="t-b">print</span>(<span class="t-s">&quot;Max distance:&quot;</span>, max_distance, <span class="t-s">&quot;(fake)&quot;</span> <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-u">USE_ULTRASONIC</span> <span class="t-k">else</span> <span class="t-s">&quot;&quot;</span>)</span>
-<span class="ln" data-n="190"></span>
-<span class="ln" data-n="191">volume = <span class="t-n">0</span> <span class="t-c">#starting volume so it exists even if the first reading is out of range</span></span>
-<span class="ln" data-n="192"></span>
-<span class="ln" data-n="193"><span class="t-c">#MAIN LOOP</span></span>
-<span class="ln" data-n="194"><span class="t-k">while</span> <span class="t-k">True</span>:</span>
-<span class="ln" data-n="195">    <span class="t-c">#update light level</span></span>
-<span class="ln" data-n="196">    ldr_readings = get_ldr_readings()</span>
-<span class="ln" data-n="197"></span>
-<span class="ln" data-n="198">    <span class="t-c">#change buzzer frequency</span></span>
-<span class="ln" data-n="199">    buzzer_left.freq(light_to_freq(ldr_readings[<span class="t-n">0</span>], baseline[<span class="t-n">0</span>]))</span>
-<span class="ln" data-n="200">    buzzer_mid.freq(light_to_freq(ldr_readings[<span class="t-n">1</span>], baseline[<span class="t-n">1</span>]))</span>
-<span class="ln" data-n="201">    buzzer_right.freq(light_to_freq(ldr_readings[<span class="t-n">2</span>], baseline[<span class="t-n">2</span>]))</span>
-<span class="ln" data-n="202"></span>
-<span class="ln" data-n="203">    <span class="t-c">#update volume</span></span>
-<span class="ln" data-n="204">    distance = measure_distance()</span>
-<span class="ln" data-n="205">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-u">USE_ULTRASONIC</span>:</span>
-<span class="ln" data-n="206">        volume = <span class="t-u">TEST_VOLUME</span> <span class="t-c">#testing: fixed low volume</span></span>
-<span class="ln" data-n="207">    <span class="t-k">elif</span>(distance &gt; max_distance):</span>
-<span class="ln" data-n="208">        <span class="t-b">print</span>(<span class="t-s">&quot;ultrasonic sensor detected an object outside calibrated distance&quot;</span>)</span>
-<span class="ln" data-n="209">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="210">        volume = <span class="t-b">int</span>((distance/(max_distance+<span class="t-n">1</span>))*<span class="t-n">32768</span>) <span class="t-c">#sets volume (0-32768) depending on distance. close = quiet, far = loud</span></span>
-<span class="ln" data-n="211"></span>
-<span class="ln" data-n="212">    <span class="t-c">#play notes</span></span>
-<span class="ln" data-n="213">    <span class="t-k">if</span>(ldr_readings[<span class="t-n">0</span>] &lt; baseline[<span class="t-n">0</span>] - <span class="t-u">PLAY_THRESHOLD</span>): <span class="t-c">#left buzzer</span></span>
-<span class="ln" data-n="214">        buzzer_left.duty_u16(volume)</span>
-<span class="ln" data-n="215">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="216">        buzzer_left.duty_u16(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="217"></span>
-<span class="ln" data-n="218">    <span class="t-k">if</span>(ldr_readings[<span class="t-n">1</span>] &lt; baseline[<span class="t-n">1</span>] - <span class="t-u">PLAY_THRESHOLD</span>): <span class="t-c">#middle buzzer</span></span>
-<span class="ln" data-n="219">        buzzer_mid.duty_u16(volume)</span>
-<span class="ln" data-n="220">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="221">        buzzer_mid.duty_u16(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="222"></span>
-<span class="ln" data-n="223">    <span class="t-k">if</span>(ldr_readings[<span class="t-n">2</span>] &lt; baseline[<span class="t-n">2</span>] - <span class="t-u">PLAY_THRESHOLD</span>): <span class="t-c">#right buzzer</span></span>
-<span class="ln" data-n="224">        buzzer_right.duty_u16(volume)</span>
-<span class="ln" data-n="225">    <span class="t-k">else</span>:</span>
-<span class="ln" data-n="226">        buzzer_right.duty_u16(<span class="t-n">0</span>)</span>
-<span class="ln" data-n="227"></span>
-<span class="ln" data-n="228">    <span class="t-c">#testing printout: L, M, R readings and current volume</span></span>
-<span class="ln" data-n="229">    <span class="t-b">print</span>(ldr_readings, <span class="t-s">&quot;volume:&quot;</span>, volume)</span>
-<span class="ln" data-n="230"></span>
-<span class="ln" data-n="231">    time.sleep(.<span class="t-n">1</span>)</span></code></pre></div>
+<span class="ln" data-n="24"><span class="t-c">#LDR</span></span>
+<span class="ln" data-n="25">ldr_left = <span class="t-u">ADC</span>(<span class="t-n">28</span>) <span class="t-c"># analog to digital converter</span></span>
+<span class="ln" data-n="26">ldr_mid = <span class="t-u">ADC</span>(<span class="t-n">27</span>)</span>
+<span class="ln" data-n="27">ldr_right = <span class="t-u">ADC</span>(<span class="t-n">26</span>)</span>
+<span class="ln" data-n="28"></span>
+<span class="ln" data-n="29"><span class="t-c">#LED STRIP</span></span>
+<span class="ln" data-n="30">strip = neopixel.NeoPixel(Pin(<span class="t-n">16</span>), <span class="t-n">8</span>) <span class="t-c">#(pin, amount of leds)</span></span>
+<span class="ln" data-n="31"></span>
+<span class="ln" data-n="32"><span class="t-c">#BUZZER</span></span>
+<span class="ln" data-n="33">buzzer_left = <span class="t-u">PWM</span>(Pin(<span class="t-n">2</span>)) <span class="t-c"># pulse width modulation</span></span>
+<span class="ln" data-n="34">buzzer_mid = <span class="t-u">PWM</span>(Pin(<span class="t-n">5</span>))</span>
+<span class="ln" data-n="35">buzzer_right = <span class="t-u">PWM</span>(Pin(<span class="t-n">7</span>))</span>
+<span class="ln" data-n="36"><span class="t-c">#sets buzzers to 0% duty, determines volume. 0(0% duty) = silent, 32768(50% duty) = loudest</span></span>
+<span class="ln" data-n="37">buzzer_left.duty_u16(<span class="t-n">0</span>) </span>
+<span class="ln" data-n="38">buzzer_mid.duty_u16(<span class="t-n">0</span>)</span>
+<span class="ln" data-n="39">buzzer_right.duty_u16(<span class="t-n">0</span>)</span>
+<span class="ln" data-n="40"><span class="t-c">#buzzers emit a given frequency (Hz)</span></span>
+<span class="ln" data-n="41">buzzer_left.freq(frequency_initial)</span>
+<span class="ln" data-n="42">buzzer_mid.freq(frequency_initial)</span>
+<span class="ln" data-n="43">buzzer_right.freq(frequency_initial)</span>
+<span class="ln" data-n="44"></span>
+<span class="ln" data-n="45"><span class="t-c">#METHODS</span></span>
+<span class="ln" data-n="46"><span class="t-k">def</span> <span class="t-f">get_ldr_readings</span>():</span>
+<span class="ln" data-n="47">    reading_left = ldr_left.read_u16()</span>
+<span class="ln" data-n="48">    reading_mid = ldr_mid.read_u16()</span>
+<span class="ln" data-n="49">    reading_right = ldr_right.read_u16()</span>
+<span class="ln" data-n="50">    ldr_readings = [reading_left, reading_mid, reading_right]</span>
+<span class="ln" data-n="51">    <span class="t-k">return</span> ldr_readings</span>
+<span class="ln" data-n="52"></span>
+<span class="ln" data-n="53"><span class="t-k">def</span> <span class="t-f">light_to_freq</span>(brightness): <span class="t-c">#change an ldr light value (0-65535) to a frequency value for buzzers (20-2000). brighter = higher frequency</span></span>
+<span class="ln" data-n="54">    freq_range = highest_freq - lowest_freq</span>
+<span class="ln" data-n="55">    <span class="t-k">if</span> brightness &gt; avg_room_brightness:</span>
+<span class="ln" data-n="56">        frequency = highest_freq</span>
+<span class="ln" data-n="57">    <span class="t-k">elif</span> brightness &lt; (avg_room_brightness - <span class="t-n">10000</span>):</span>
+<span class="ln" data-n="58">        frequency = lowest_freq</span>
+<span class="ln" data-n="59">    <span class="t-k">else</span>:</span>
+<span class="ln" data-n="60">        frequency = <span class="t-b">int</span>((brightness/avg_room_brightness)*freq_range + <span class="t-n">20</span>)</span>
+<span class="ln" data-n="61">    <span class="t-k">return</span> frequency</span>
+<span class="ln" data-n="62"></span>
+<span class="ln" data-n="63"><span class="t-k">def</span> <span class="t-f">measure_distance</span>(): <span class="t-c">#uses ultrasonic sensor to detect distance</span></span>
+<span class="ln" data-n="64"></span>
+<span class="ln" data-n="65">    <span class="t-c"># Send a 10 microsecond pulse on Trig</span></span>
+<span class="ln" data-n="66">    trig.value(<span class="t-n">0</span>)</span>
+<span class="ln" data-n="67">    time.sleep_us(<span class="t-n">2</span>)</span>
+<span class="ln" data-n="68">    trig.value(<span class="t-n">1</span>)</span>
+<span class="ln" data-n="69">    time.sleep_us(<span class="t-n">10</span>)</span>
+<span class="ln" data-n="70">    trig.value(<span class="t-n">0</span>)</span>
+<span class="ln" data-n="71">    <span class="t-c"># Measure how long Echo stays HIGH (give up after 30 ms)</span></span>
+<span class="ln" data-n="72">    echo_time = time_pulse_us(echo, <span class="t-n">1</span>, <span class="t-n">30000</span>)</span>
+<span class="ln" data-n="73">    </span>
+<span class="ln" data-n="74">    <span class="t-b">print</span>(echo_time)</span>
+<span class="ln" data-n="75">    <span class="t-k">if</span> echo_time &lt; <span class="t-n">0</span>:</span>
+<span class="ln" data-n="76">        <span class="t-b">print</span>(<span class="t-s">&quot;No echo&quot;</span>)</span>
+<span class="ln" data-n="77">        measured_distance = <span class="t-n">1</span></span>
+<span class="ln" data-n="78">    <span class="t-k">else</span>:</span>
+<span class="ln" data-n="79">        measured_distance = echo_time * <span class="t-n">0.0343</span> / <span class="t-n">2</span></span>
+<span class="ln" data-n="80">    <span class="t-k">return</span> measured_distance</span>
+<span class="ln" data-n="81"></span>
+<span class="ln" data-n="82">    </span>
+<span class="ln" data-n="83"></span>
+<span class="ln" data-n="84"><span class="t-s">&quot;&quot;</span>&quot;</span>
+<span class="ln" data-n="85">=======================</span>
+<span class="ln" data-n="86"><span class="t-u">PICO</span> <span class="t-u">STARTS</span> <span class="t-u">DOING</span> <span class="t-u">STUFF</span></span>
+<span class="ln" data-n="87">=======================</span>
+<span class="ln" data-n="88"><span class="t-s">&quot;&quot;</span>&quot;</span>
+<span class="ln" data-n="89"><span class="t-c">#calibrate light on ldrs</span></span>
+<span class="ln" data-n="90">ldr_readings = get_ldr_readings()</span>
+<span class="ln" data-n="91"><span class="t-k">for</span> reading <span class="t-k">in</span> ldr_readings:</span>
+<span class="ln" data-n="92">    avg_room_brightness += reading</span>
+<span class="ln" data-n="93">avg_room_brightness /= <span class="t-n">3</span></span>
+<span class="ln" data-n="94"></span>
+<span class="ln" data-n="95"><span class="t-c">#turn on led strip</span></span>
+<span class="ln" data-n="96"><span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">0</span>,<span class="t-n">8</span>):</span>
+<span class="ln" data-n="97">    strip[i] = [<span class="t-n">255</span>,<span class="t-n">255</span>,<span class="t-n">255</span>]</span>
+<span class="ln" data-n="98">strip.write()</span>
+<span class="ln" data-n="99"></span>
+<span class="ln" data-n="100"><span class="t-c">#MAIN LOOP</span></span>
+<span class="ln" data-n="101"><span class="t-k">while</span> <span class="t-k">True</span>:</span>
+<span class="ln" data-n="102">    <span class="t-c">#update light level</span></span>
+<span class="ln" data-n="103">    ldr_readings = get_ldr_readings()</span>
+<span class="ln" data-n="104">    </span>
+<span class="ln" data-n="105">    <span class="t-c">#change buzzer frequency</span></span>
+<span class="ln" data-n="106">    buzzer_left.freq(light_to_freq(ldr_readings[<span class="t-n">0</span>]))</span>
+<span class="ln" data-n="107">    buzzer_mid.freq(light_to_freq(ldr_readings[<span class="t-n">1</span>]))</span>
+<span class="ln" data-n="108">    buzzer_right.freq(light_to_freq(ldr_readings[<span class="t-n">2</span>]))</span>
+<span class="ln" data-n="109">    </span>
+<span class="ln" data-n="110">    <span class="t-c">#update volume</span></span>
+<span class="ln" data-n="111">    distance = measure_distance()</span>
+<span class="ln" data-n="112">    volume = <span class="t-b">int</span>((distance*<span class="t-n">5</span>)*<span class="t-n">32768</span>) <span class="t-c">#sets volume (0-32768) depending on distance. close = quiet, far = loud</span></span>
+<span class="ln" data-n="113">    <span class="t-k">if</span> volume&gt;<span class="t-n">32768</span>:</span>
+<span class="ln" data-n="114">        volume = <span class="t-n">32768</span></span>
+<span class="ln" data-n="115">    <span class="t-k">if</span> volume&lt;<span class="t-n">0</span>:</span>
+<span class="ln" data-n="116">        volume = <span class="t-n">0</span></span>
+<span class="ln" data-n="117">    </span>
+<span class="ln" data-n="118">    <span class="t-c">#play notes</span></span>
+<span class="ln" data-n="119">    <span class="t-k">if</span>(ldr_readings[<span class="t-n">0</span>] &lt; avg_room_brightness): <span class="t-c">#left buzzer</span></span>
+<span class="ln" data-n="120">        buzzer_left.duty_u16(volume)</span>
+<span class="ln" data-n="121">    <span class="t-k">else</span>:</span>
+<span class="ln" data-n="122">        buzzer_left.duty_u16(<span class="t-n">0</span>)</span>
+<span class="ln" data-n="123">    </span>
+<span class="ln" data-n="124">    <span class="t-k">if</span>(ldr_readings[<span class="t-n">1</span>] &lt; avg_room_brightness): <span class="t-c">#middle buzzer</span></span>
+<span class="ln" data-n="125">        buzzer_mid.duty_u16(volume)</span>
+<span class="ln" data-n="126">    <span class="t-k">else</span>:</span>
+<span class="ln" data-n="127">        buzzer_mid.duty_u16(<span class="t-n">0</span>)</span>
+<span class="ln" data-n="128">    </span>
+<span class="ln" data-n="129">    <span class="t-k">if</span>(ldr_readings[<span class="t-n">2</span>] &lt; avg_room_brightness): <span class="t-c">#right buzzer</span></span>
+<span class="ln" data-n="130">        buzzer_right.duty_u16(volume)</span>
+<span class="ln" data-n="131">    <span class="t-k">else</span>:</span>
+<span class="ln" data-n="132">        buzzer_right.duty_u16(<span class="t-n">0</span>)</span>
+<span class="ln" data-n="133">    </span>
+<span class="ln" data-n="134">    <span class="t-b">print</span> (f<span class="t-s">&quot;Calibrated brightness: {avg_room_brightness}		LDR readings: {ldr_readings}&quot;</span>)</span>
+<span class="ln" data-n="135">    <span class="t-b">print</span> (f<span class="t-s">&quot;Measured distance: {distance}		Volume:{volume}&quot;</span>)</span>
+<span class="ln" data-n="136">    </span>
+<span class="ln" data-n="137">    time.sleep(.<span class="t-n">05</span>)</span>
+<span class="ln" data-n="138">    </span>
+<span class="ln" data-n="139">    </span>
+<span class="ln" data-n="140">    </span></code></pre></div>
       </section>
       <section class="p-section" id="showcase" aria-labelledby="h-fs">
         <div class="s-head"><p class="s-num">Final showcase</p><h2 class="s-title" id="h-fs">Finished project</h2></div>
-        <div class="s-text"><p>When it turns on, the LED strip lights up white and each LDR records how bright it is. Put your hand over an LDR and, once its reading drops far enough below that starting level, its buzzer plays. The pitch follows how much light that LDR still gets (20 to 2000 Hz), and the ultrasonic sensor sets the volume from how far away your hand is.</p></div>
+        <div class="s-text"><p>When it turns on, the Pico averages the three LDR readings to get the room&#x27;s brightness, then turns the LED strip on white. Put your hand over an LDR and, when its reading drops below that average, its buzzer plays. The darker the LDR gets, the lower the pitch, and the ultrasonic sensor&#x27;s distance reading sets the volume (closer is quieter).</p></div>
         <div class="sub"><h3>Enclosure CAD design</h3></div>
         <div class="grid one fit"><figure class="m"><a class="zoom" href="images/final/cad.png" data-zoom aria-label="View larger: CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes"><img src="images/final/cad.png" alt="CAD drawing of the flat enclosure panels with finger-joint edges, including two round holes for the ultrasonic sensor and a row of small square holes" width="1086" height="824" loading="lazy" decoding="async"></a><figcaption>The enclosure panels with finger joints, drawn 12/04/2026. The laser-cut file is UltraBox.svg, submitted 12/7/2026.</figcaption></figure></div>
         <div class="sub"><h3>It works</h3></div>
