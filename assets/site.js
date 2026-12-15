@@ -838,15 +838,26 @@ void main(){
     cvs.setAttribute('aria-hidden', 'true');
     thanks.insertAdjacentElement('afterend', cvs);
     const ctx = cvs.getContext('2d');
-    let hx, hy, x, y, vx, vy, seed;      // home position, position, velocity, per-dot randomness
-    let count = 0, step = 4, dot = 2.6, reach = 100;
+    // Loose dots light up in LED colours; the first one is the site's accent.
+    const LEDS = ['', '255,72,72', '255,168,40', '64,226,120', '72,156,255', '198,92,255'];
+    const NC = LEDS.length, NB = 1 + NC * 2;   // bucket 0 = resting ink, then a near and a far shade per colour
+    const MAX_DOTS = 16000;
+    let hx, hy, x, y, vx, vy, seed, hue, bucket, order;
+    const counts = new Int32Array(NB), starts = new Int32Array(NB);
+    let count = 0, step = 3, dot = 2, reach = 100;
     let dpr = 1, raf = 0, last = 0, inView = false, built = false, intro = true;
-    let px = -1e5, py = -1e5, pointing = false;
-    let ink = '243,243,238', glow = '228,255,58';
+    let px = -1e5, py = -1e5, pointing = false, pvx = 0, pvy = 0, lastMove = 0;
+    let ink = '243,243,238';
+    const styles = new Array(NB);
 
     const readTheme = () => {
       ink = hexToRgb(cssVar('--fg', '#f3f3ee'), ink);
-      glow = cssVar('--glow', glow);
+      LEDS[0] = cssVar('--glow', LEDS[0] || '228,255,58');
+      styles[0] = `rgb(${ink})`;
+      for (let c = 0; c < NC; c++) {
+        styles[1 + c * 2] = `rgba(${LEDS[c]},0.78)`;
+        styles[2 + c * 2] = `rgb(${LEDS[c]})`;
+      }
     };
 
     const build = () => {
@@ -858,47 +869,61 @@ void main(){
       cvs.height = Math.round(box.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Draw the title off-screen in the same font, then sample it on a grid.
+      // Draw the title off-screen at 2x in the same font, then sample it on a grid.
+      // Sampling at 2x lets the grid step be a fraction of a CSS pixel apart, so we get more, finer dots.
+      const S = 2;
       const cs = getComputedStyle(thanks);
       const size = parseFloat(cs.fontSize);
-      step = Math.max(3, Math.round(size / 34));
-      dot = Math.max(1.6, step * 0.66);
-      reach = clamp(size * 0.62, 60, 130);
       const w = Math.ceil(title.width), h = Math.ceil(title.height);
       const off = document.createElement('canvas');
-      off.width = w; off.height = h;
-      const o = off.getContext('2d');
-      o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      off.width = w * S; off.height = h * S;
+      const o = off.getContext('2d', { willReadFrequently: true });
+      o.font = `${cs.fontWeight} ${size * S}px ${cs.fontFamily}`;
       if ('fontStretch' in o) o.fontStretch = 'expanded';
       o.textAlign = 'center';
       o.textBaseline = 'middle';
       const text = thanks.textContent.trim();
-      const pad = parseFloat(cs.paddingLeft) || 0;
-      const want = w - pad * 2;
+      const pad = (parseFloat(cs.paddingLeft) || 0) * S;
+      const want = w * S - pad * 2;
       const got = o.measureText(text).width || want;
-      o.setTransform(want / got, 0, 0, 1, w / 2, h / 2 + size * 0.04);
+      o.setTransform(want / got, 0, 0, 1, (w * S) / 2, (h * S) / 2 + size * S * 0.04);
       o.fillStyle = '#000';
       o.fillText(text, 0, 0);
-      const data = o.getImageData(0, 0, w, h).data;
-      const pts = [];
-      for (let yy = Math.floor(step / 2); yy < h; yy += step) {
-        for (let xx = Math.floor(step / 2); xx < w; xx += step) {
-          if (data[(yy * w + xx) * 4 + 3] > 120) pts.push(xx, yy);
+      const data = o.getImageData(0, 0, w * S, h * S).data;
+      const sample = (k) => {
+        const pts = [];
+        for (let yy = k >> 1; yy < h * S; yy += k) {
+          for (let xx = k >> 1; xx < w * S; xx += k) {
+            if (data[(yy * w * S + xx) * 4 + 3] > 120) pts.push(xx / S, yy / S);
+          }
         }
-      }
+        return pts;
+      };
+      let k = Math.max(4, Math.round((size / 56) * S));
+      let pts = sample(k);
+      while (pts.length / 2 > MAX_DOTS) pts = sample(++k);
+      step = k / S;
+      dot = Math.max(1.3, step * 0.7);
+      reach = clamp(size * 0.66, 60, 140);
+
       count = pts.length / 2;
       hx = new Float32Array(count); hy = new Float32Array(count);
       x = new Float32Array(count); y = new Float32Array(count);
       vx = new Float32Array(count); vy = new Float32Array(count);
       seed = new Float32Array(count);
+      hue = new Uint8Array(count);
+      bucket = new Uint8Array(count);
+      order = new Int32Array(count);
       const ox = title.left - box.left, oy = title.top - box.top;
       for (let i = 0; i < count; i++) {
         hx[i] = ox + pts[i * 2];
         hy[i] = oy + pts[i * 2 + 1];
         seed[i] = Math.random();
+        // Colour drifts along the word, with some noise, so a swipe leaves a rainbow trail.
+        hue[i] = ((pts[i * 2] / w) * NC * 1.6 + Math.random() * 1.4) % NC | 0;
         if (intro) {
           // Start scattered so the words assemble the first time you reach them.
-          const a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 420;
+          const a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 460;
           x[i] = hx[i] + Math.cos(a) * r;
           y[i] = hy[i] + Math.sin(a) * r * 0.7;
         } else {
@@ -906,28 +931,34 @@ void main(){
         }
         vx[i] = 0; vy[i] = 0;
       }
+      cvs.dataset.dots = count;
       tunnel.classList.add('has-dots');
       built = true;
       return true;
     };
 
+    // One pass sorts the dots into colour buckets, then each bucket is a single path and a single fill.
     const draw = () => {
       ctx.clearRect(0, 0, cvs.width / dpr, cvs.height / dpr);
-      const half = dot / 2;
-      ctx.fillStyle = `rgb(${ink})`;
+      counts.fill(0);
       for (let i = 0; i < count; i++) {
-        const off = Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]);
-        if (off < 6) ctx.fillRect(x[i] - half, y[i] - half, dot, dot);
+        const d = Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]);
+        const b = d < 5 ? 0 : 1 + hue[i] * 2 + (d > 60 ? 1 : 0);
+        bucket[i] = b;
+        counts[b]++;
       }
-      // Dots that have been knocked loose glow like LEDs.
-      for (let band = 1; band <= 3; band++) {
-        ctx.fillStyle = `rgba(${glow},${(0.45 + band * 0.18).toFixed(2)})`;
-        const lo = band === 1 ? 6 : band === 2 ? 40 : 120;
-        const hi = band === 1 ? 40 : band === 2 ? 120 : 1e9;
-        for (let i = 0; i < count; i++) {
-          const off = Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]);
-          if (off >= lo && off < hi) ctx.fillRect(x[i] - half, y[i] - half, dot, dot);
+      for (let b = 0, at = 0; b < NB; b++) { starts[b] = at; at += counts[b]; }
+      for (let i = 0; i < count; i++) order[starts[bucket[i]]++] = i;
+      const half = dot / 2;
+      for (let b = 0, at = 0; b < NB; b++) {
+        const n = counts[b];
+        if (n) {
+          ctx.fillStyle = styles[b];
+          ctx.beginPath();
+          for (let j = at; j < at + n; j++) { const i = order[j]; ctx.rect(x[i] - half, y[i] - half, dot, dot); }
+          ctx.fill();
         }
+        at += n;
       }
     };
 
@@ -937,31 +968,37 @@ void main(){
       const dt = last ? Math.min(2.5, (stamp - last) / 16.667) : 1;
       last = stamp;
       const r2 = reach * reach;
-      const spring = (intro ? 0.022 : 0.03) * dt;
-      const damp = Math.pow(0.86, dt);
+      const base = (intro ? 0.02 : 0.028) * dt;
+      const damp = Math.pow(0.885, dt);
+      // The pointer's speed fades out quickly once it stops moving.
+      const fade = Math.pow(0.8, dt);
+      pvx *= fade; pvy *= fade;
       let energy = 0;
       for (let i = 0; i < count; i++) {
+        // Each dot has its own spring strength, so the letters re-form in a ripple instead of all at once.
+        const spring = base * (0.7 + seed[i] * 0.6);
         let ax = (hx[i] - x[i]) * spring;
         let ay = (hy[i] - y[i]) * spring;
         if (pointing) {
           const dx = x[i] - px, dy = y[i] - py;
           const d2 = dx * dx + dy * dy;
           if (d2 < r2) {
-            // Push away from the pointer with a little swirl, so the letters break up like sand.
+            // Push away from the pointer with a little swirl, and get dragged along in the direction it moves.
             const d = Math.sqrt(d2) || 1;
-            const f = (1 - d2 / r2) * (2.2 + seed[i] * 2.6) * dt;
-            ax += (dx / d) * f - (dy / d) * f * 0.55;
-            ay += (dy / d) * f + (dx / d) * f * 0.55;
+            const fall = 1 - d2 / r2;
+            const f = fall * (1.7 + seed[i] * 2.3) * dt;
+            ax += (dx / d) * f - (dy / d) * f * 0.5 + pvx * fall * 0.32 * dt;
+            ay += (dy / d) * f + (dx / d) * f * 0.5 + pvy * fall * 0.32 * dt;
           }
         }
         vx[i] = (vx[i] + ax) * damp;
         vy[i] = (vy[i] + ay) * damp;
         x[i] += vx[i] * dt;
         y[i] += vy[i] * dt;
-        energy += Math.abs(vx[i]) + Math.abs(vy[i]) + Math.abs(hx[i] - x[i]) * 0.02 + Math.abs(hy[i] - y[i]) * 0.02;
+        energy += Math.abs(vx[i]) + Math.abs(vy[i]) + (Math.abs(hx[i] - x[i]) + Math.abs(hy[i] - y[i])) * 0.02;
       }
       draw();
-      if (energy / Math.max(1, count) > 0.012 || pointing) raf = requestAnimationFrame(tick);
+      if (energy / Math.max(1, count) > 0.01 || pointing) raf = requestAnimationFrame(tick);
       else {
         intro = false;
         for (let i = 0; i < count; i++) { x[i] = hx[i]; y[i] = hy[i]; vx[i] = 0; vy[i] = 0; }
@@ -971,19 +1008,44 @@ void main(){
     };
     const kick = () => { if (inView && built && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
 
+    const local = (cx, cy) => { const r = tunnel.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
     const setPoint = (cx, cy) => {
-      const r = tunnel.getBoundingClientRect();
-      px = cx - r.left;
-      py = cy - r.top;
+      const [nx, ny] = local(cx, cy);
+      const now = performance.now();
+      if (pointing && now - lastMove < 120) {
+        const frames = Math.max(0.5, (now - lastMove) / 16.667);
+        pvx = pvx * 0.4 + clamp((nx - px) / frames, -60, 60) * 0.6;
+        pvy = pvy * 0.4 + clamp((ny - py) / frames, -60, 60) * 0.6;
+      }
+      lastMove = now;
+      px = nx; py = ny;
       pointing = true;
       kick();
     };
-    const clear = () => { pointing = false; px = py = -1e5; kick(); };
+    // A click or tap knocks a ring of dots outward.
+    const burst = (cx, cy) => {
+      if (!built) return;
+      const [bx, by] = local(cx, cy);
+      const R = reach * 2.4, R2 = R * R;
+      for (let i = 0; i < count; i++) {
+        const dx = x[i] - bx, dy = y[i] - by;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2) {
+          const d = Math.sqrt(d2) || 1;
+          const f = (1 - d / R) * (9 + seed[i] * 13);
+          vx[i] += (dx / d) * f;
+          vy[i] += (dy / d) * f;
+        }
+      }
+      kick();
+    };
+    const clear = () => { pointing = false; px = py = -1e5; pvx = pvy = 0; kick(); };
     if (finePointer) {
       tunnel.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') setPoint(e.clientX, e.clientY); });
+      tunnel.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch' && e.button === 0 && !e.target.closest('a')) burst(e.clientX, e.clientY); });
       tunnel.addEventListener('pointerleave', clear);
     } else {
-      tunnel.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) setPoint(t.clientX, t.clientY); }, { passive: true });
+      tunnel.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) { burst(t.clientX, t.clientY); setPoint(t.clientX, t.clientY); } }, { passive: true });
       tunnel.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) setPoint(t.clientX, t.clientY); }, { passive: true });
       tunnel.addEventListener('touchend', clear, { passive: true });
       tunnel.addEventListener('touchcancel', clear, { passive: true });

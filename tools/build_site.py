@@ -39,12 +39,12 @@ PROJECTS = [
 TUNNEL_ATLAS = 'images/tunnel-atlas.jpg'
 TUNNEL_COLS, TUNNEL_ROWS = 6, 4
 TUNNEL_PHOTOS = [
-    'images/pico-2/hw-open.jpg', 'images/pico-01/rainbow.jpg', 'images/pico-2/step2-whole.jpg', 'images/pico-01/siren.jpg',
-    'images/pico-2/step3-ldr-2.jpg', 'images/pico-3/cover.jpg', 'images/pico-2/hw-whole.jpg', 'images/pico-01/blinker.jpg',
-    'images/pico-2/step1-flat.jpg', 'images/pico-01/overview.jpg', 'images/pico-2/step3-whole.jpg', 'images/pico-01/hero.jpg',
-    'images/pico-2/hw-closed.jpg', 'images/pico-01/dimmer.jpg', 'images/pico-2/step2-tilted.jpg', 'images/pico-01/goals.jpg',
-    'images/pico-2/step3-pos-a.jpg', 'images/pico-01/gallery-rainbow.jpg', 'images/pico-2/hw-close.jpg', 'images/pico-2/step1-parts.jpg',
-    'images/pico-2/step3-ldr-1.jpg', 'images/pico-01/gallery-siren.jpg', 'images/pico-2/step2-pins.jpg', 'images/hero-breadboard.jpg',
+    'images/final/front-lit.jpg', 'images/pico-01/rainbow.jpg', 'images/pico-2/hw-open.jpg', 'images/pico-3/cover.jpg',
+    'images/pico-01/hero.jpg', 'images/final/below-leds.jpg', 'images/pico-2/step2-whole.jpg', 'images/pico-01/siren.jpg',
+    'images/hero-breadboard.jpg', 'images/final/inside-leds.jpg', 'images/pico-01/gallery-rainbow.jpg', 'images/pico-2/step1-whole.jpg',
+    'images/pico-01/blinker.jpg', 'images/final/overview.jpg', 'images/pico-2/hw-close.jpg', 'images/pico-01/dimmer.jpg',
+    'images/pico-2/step3-whole.jpg', 'images/final/side-2.jpg', 'images/pico-01/gallery-siren.jpg', 'images/pico-2/step1-parts.jpg',
+    'images/final/side.jpg', 'images/pico-2/step3-pins.jpg', 'images/pico-2/hw-whole.jpg', 'images/pico-2/step1-a.jpg',
 ]
 EXPAND_PHOTO = 'images/expand-lid.jpg'
 
@@ -57,13 +57,13 @@ def cover_crop(im, w, h):
 
 
 def build_generated_images():
-    tw, th = 320, 200
+    tw, th = 400, 250
     sheet = Image.new('RGB', (tw * TUNNEL_COLS, th * TUNNEL_ROWS), (11, 11, 11))
     for i, src in enumerate(TUNNEL_PHOTOS):
         with Image.open(ROOT / src) as im:
             tile = cover_crop(im.convert('RGB'), tw, th)
         sheet.paste(tile, ((i % TUNNEL_COLS) * tw, (i // TUNNEL_COLS) * th))
-    sheet.save(ROOT / TUNNEL_ATLAS, quality=80, optimize=True, progressive=True)
+    sheet.save(ROOT / TUNNEL_ATLAS, quality=78, optimize=True, progressive=True)
     if not (ROOT / EXPAND_PHOTO).exists():
         with Image.open(ROOT / 'images/pico-2/hw-open.jpg') as im:
             im.convert('RGB').save(ROOT / EXPAND_PHOTO, quality=82, optimize=True, progressive=True)
@@ -763,7 +763,7 @@ def build_pico3():
       <div class="embed-links"><a href="https://youtu.be/i5qnnIA4JPU">Watch on YouTube ↗</a></div>'''
     body = project_page(
         p,
-        intro='An ultrasonic sensor measures how far away my hand is. The LCD screen shows the distance in cm, how fast my hand is moving in cm/s, and a bar graph.',
+        intro='An ultrasonic sensor measures how far away a hand is (that\'s Kyle\'s hand in the video). The LCD screen shows the distance in cm, how fast the hand is moving in cm/s, and a bar graph.',
         sections=section,
         meta=[('Date', 'November 2026'), ('Built with', 'Raspberry Pi Pico, MicroPython'),
               ('Parts', 'Ultrasonic sensor, LCD screen')],
